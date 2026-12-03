@@ -1,7 +1,41 @@
 // Background Service Worker — 调用 Chrome Translator API
 
-// Clean up any legacy cache in storage
+// Clean up any legacy persistent cache in storage
 chrome.storage.local.remove(['persistentTranslationCache', 'useCache']).catch(() => {});
+
+// In-memory-only session LRU cache (never persisted to disk)
+const sessionCache = new Map();
+const SESSION_CACHE_MAX = 1000;
+
+function makeSessionCacheKey({ engine, model, customPrompt, sourceLang, targetLang, text }) {
+  const modelSig = engine === 'custom' ? (model || 'qwen2.5:7b') : 'chrome';
+  const promptSig = engine === 'custom' ? (customPrompt || '') : '';
+  return `${engine}\0${modelSig}\0${promptSig}\0${normalizeLangTag(sourceLang)}\0${normalizeLangTag(targetLang)}\0${text}`;
+}
+
+function sessionCacheGet(key) {
+  if (!sessionCache.has(key)) return undefined;
+  const val = sessionCache.get(key);
+  sessionCache.delete(key);
+  sessionCache.set(key, val);
+  return val;
+}
+
+function sessionCacheSet(key, val) {
+  if (sessionCache.has(key)) {
+    sessionCache.delete(key);
+  } else if (sessionCache.size >= SESSION_CACHE_MAX) {
+    const oldestKey = sessionCache.keys().next().value;
+    sessionCache.delete(oldestKey);
+  }
+  sessionCache.set(key, val);
+}
+
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.useMemoryCache && changes.useMemoryCache.newValue === false) {
+    sessionCache.clear();
+  }
+});
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'translate') {
@@ -11,6 +45,11 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         console.error('handleTranslate error:', err);
         sendResponse({ translations: {}, error: err.message || String(err) });
       });
+    return true;
+  }
+  if (request.type === 'clearMemoryCache') {
+    sessionCache.clear();
+    sendResponse({ ok: true });
     return true;
   }
   if (request.type === 'checkApi') {
@@ -192,7 +231,7 @@ chrome.commands.onCommand.addListener(async (command) => {
         } else {
           chrome.tabs.sendMessage(tab.id, {
             action: 'translate',
-            mode: data.mode || 'translate-only',
+            mode: data.mode || 'bilingual',
             sourceLang: data.sourceLang || 'en',
             targetLang: data.targetLang || 'zh'
           });
@@ -200,7 +239,7 @@ chrome.commands.onCommand.addListener(async (command) => {
       } catch (e) {
         chrome.tabs.sendMessage(tab.id, {
           action: 'translate',
-          mode: data.mode || 'translate-only',
+          mode: data.mode || 'bilingual',
           sourceLang: data.sourceLang || 'en',
           targetLang: data.targetLang || 'zh'
         }).catch(() => {});
@@ -426,6 +465,7 @@ async function handleTranslate(request) {
   }
 
   const data = await chrome.storage.local.get([
+    'useMemoryCache',
     'translationEngine',
     'customApiUrl',
     'customApiKey',
@@ -434,6 +474,7 @@ async function handleTranslate(request) {
     'customChunkSize',
     'customPrompt'
   ]);
+  const useMemoryCache = data.useMemoryCache !== false; // true by default
   const engine = data.translationEngine || 'chrome';
 
   let actualSourceLang = sourceLang;
@@ -504,7 +545,27 @@ async function handleTranslate(request) {
     actualSourceLang = targetLang === 'en' ? 'zh' : 'en';
   }
 
-  const batch = texts;
+  const cacheParams = {
+    engine,
+    model: data.customModel || 'qwen2.5:7b',
+    customPrompt: data.customPrompt || '',
+    sourceLang: actualSourceLang,
+    targetLang
+  };
+
+  const batch = [];
+  if (useMemoryCache) {
+    for (const text of texts) {
+      const cached = sessionCacheGet(makeSessionCacheKey({ ...cacheParams, text }));
+      if (cached !== undefined) {
+        results[text] = cached;
+      } else {
+        batch.push(text);
+      }
+    }
+  } else {
+    batch.push(...texts);
+  }
 
   if (batch.length === 0) {
     return { translations: results };
@@ -531,6 +592,9 @@ async function handleTranslate(request) {
 
       for (const text of batch) {
         const translated = customTranslations[text] || text;
+        if (useMemoryCache && translated && translated !== text) {
+          sessionCacheSet(makeSessionCacheKey({ ...cacheParams, text }), translated);
+        }
         results[text] = translated;
       }
     } catch (err) {
@@ -593,6 +657,9 @@ async function handleTranslate(request) {
           }
         }
         const translated = await translator.translate(textToTranslate);
+        if (useMemoryCache && translated && translated !== text) {
+          sessionCacheSet(makeSessionCacheKey({ ...cacheParams, text }), translated);
+        }
         results[text] = translated || text;
       } catch (e) {
         console.warn('Single text translation error:', e);

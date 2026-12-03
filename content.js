@@ -8,7 +8,7 @@ const SKIP_TAGS = new Set([
 
 let isTranslated = false;
 let translatedCount = 0;
-let currentMode = 'translate-only';
+let currentMode = 'bilingual';
 let currentSource = 'en';
 let currentTarget = 'zh';
 
@@ -125,6 +125,210 @@ function injectStyles() {
 #ai-web-translator-tooltip .speak-btn:hover {
   opacity: 1;
   transform: scale(1.15);
+}
+
+/* Manual Input Translator Floating Window */
+#ai-manual-translator-window {
+  position: fixed;
+  z-index: 2147483647;
+  width: 380px;
+  max-width: calc(100vw - 24px);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(220, 224, 230, 0.85);
+  border-radius: 12px;
+  padding: 12px 14px 14px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-size: 14px;
+  color: #1a1a1a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  animation: ai-bubble-pop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+#ai-manual-translator-window .manual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: grab;
+  user-select: none;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+#ai-manual-translator-window .manual-header:active {
+  cursor: grabbing;
+}
+#ai-manual-translator-window .manual-title {
+  font-weight: 600;
+  font-size: 12px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#ai-manual-translator-window.is-mac .manual-close-btn {
+  order: -1;
+  background: rgba(255, 95, 87, 0.16);
+  color: #d93025;
+}
+#ai-manual-translator-window.is-mac .manual-close-btn:hover {
+  background: #ff5f57;
+  color: #ffffff;
+}
+#ai-manual-translator-window.is-mac .manual-title {
+  flex: 1;
+}
+#ai-manual-translator-window .manual-close-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.06);
+  color: #666;
+  font-size: 12px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+#ai-manual-translator-window .manual-close-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+#ai-manual-translator-window .manual-lang-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#ai-manual-translator-window .manual-lang-select {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.9);
+  color: #1a1a1a;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+}
+#ai-manual-translator-window .manual-swap-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: rgba(0, 0, 0, 0.04);
+  color: #555;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+#ai-manual-translator-window .manual-swap-btn:hover {
+  background: rgba(26, 115, 232, 0.1);
+  color: #1a73e8;
+}
+#ai-manual-translator-window .manual-textarea {
+  width: 100%;
+  min-height: 82px;
+  max-height: 220px;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.85);
+  color: #1a1a1a;
+  font-size: 13.5px;
+  line-height: 1.45;
+  font-family: inherit;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+#ai-manual-translator-window .manual-textarea:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.16);
+}
+#ai-manual-translator-window .manual-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#ai-manual-translator-window .manual-tool-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#ai-manual-translator-window .manual-icon-btn {
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: rgba(0, 0, 0, 0.04);
+  color: #555;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: background 0.15s, color 0.15s;
+}
+#ai-manual-translator-window .manual-icon-btn:hover {
+  background: rgba(0, 0, 0, 0.09);
+  color: #1a1a1a;
+}
+#ai-manual-translator-window .manual-translate-submit {
+  background: #1a73e8;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+#ai-manual-translator-window .manual-translate-submit:hover:not(:disabled) {
+  background: #1557b0;
+}
+#ai-manual-translator-window .manual-translate-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+#ai-manual-translator-window .manual-result-box {
+  border-top: 1px dashed rgba(0, 0, 0, 0.15);
+  padding-top: 10px;
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+#ai-manual-translator-window .manual-result-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+}
+#ai-manual-translator-window .manual-result-text {
+  color: #1a1a1a;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  max-height: 190px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
 }
 
 /* Floating spherical translation bubble */
@@ -292,6 +496,66 @@ function injectStyles() {
     --ai-ocr-trans-color: #64b5f6 !important;
     --ai-ocr-footer-bg: #2a2a2b !important;
   }
+  #ai-manual-translator-window {
+    background: rgba(32, 33, 36, 0.94);
+    border-color: rgba(255, 255, 255, 0.15);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.55);
+    color: #e8eaed;
+  }
+  #ai-manual-translator-window .manual-header {
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+  }
+  #ai-manual-translator-window .manual-title {
+    color: #9aa0a6;
+  }
+  #ai-manual-translator-window .manual-close-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: #bdc1c6;
+  }
+  #ai-manual-translator-window.is-mac .manual-close-btn {
+    background: rgba(255, 95, 87, 0.25);
+    color: #ff8a80;
+  }
+  #ai-manual-translator-window.is-mac .manual-close-btn:hover,
+  #ai-manual-translator-window .manual-close-btn:hover {
+    background: #ef4444;
+    color: #ffffff;
+  }
+  #ai-manual-translator-window .manual-lang-select,
+  #ai-manual-translator-window .manual-textarea {
+    background: rgba(48, 49, 52, 0.95);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #e8eaed;
+  }
+  #ai-manual-translator-window .manual-lang-select:focus,
+  #ai-manual-translator-window .manual-textarea:focus {
+    border-color: #8ab4f8;
+    box-shadow: 0 0 0 2px rgba(138, 180, 248, 0.22);
+  }
+  #ai-manual-translator-window .manual-swap-btn,
+  #ai-manual-translator-window .manual-icon-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: #e8eaed;
+  }
+  #ai-manual-translator-window .manual-swap-btn:hover,
+  #ai-manual-translator-window .manual-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #8ab4f8;
+  }
+  #ai-manual-translator-window .manual-translate-submit {
+    background: #8ab4f8;
+    color: #111111;
+  }
+  #ai-manual-translator-window .manual-translate-submit:hover:not(:disabled) {
+    background: #aecbfa;
+  }
+  #ai-manual-translator-window .manual-result-box {
+    border-top-color: rgba(255, 255, 255, 0.15);
+  }
+  #ai-manual-translator-window .manual-result-text {
+    color: #f1f3f4;
+  }
 }
   `;
   document.head.appendChild(style);
@@ -300,12 +564,22 @@ injectStyles();
 
 // ── DOM walk ──────────────────────────────────────────
 
+const EXTENSION_UI_SELECTOR = '[data-ai-translator-ui], #ai-web-translator-tooltip, #ai-web-translator-bubble, #ai-reader-capsule, .ai-ocr-popup, .ai-crop-overlay, #ai-manual-translator-window, .ai-pair, .ai-yt-sub';
+
+function isExtensionUiNode(node) {
+  if (!node) return false;
+  const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+  return !!(el && typeof el.closest === 'function' && el.closest(EXTENSION_UI_SELECTOR));
+}
+
 function* walkTextNodes(root) {
+  if (isExtensionUiNode(root)) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       if (!node.textContent.trim()) return NodeFilter.FILTER_REJECT;
       const el = node.parentElement;
       if (!el || SKIP_TAGS.has(el.tagName)) return NodeFilter.FILTER_REJECT;
+      if (isExtensionUiNode(el)) return NodeFilter.FILTER_REJECT;
       // Skip hidden elements
       const style = window.getComputedStyle(el);
       if (style.display === 'none' || style.visibility === 'hidden') {
@@ -342,8 +616,7 @@ function markTextNode(node) {
 
 function isTextTranslated(node) {
   if (!node) return false;
-  return translatedNodes.has(node) ||
-    node.parentElement?.closest('.ai-pair') !== null;
+  return translatedNodes.has(node) || isExtensionUiNode(node);
 }
 
 const BLOCK_TAGS = new Set([
@@ -374,6 +647,7 @@ function getOrCreateReaderCapsule() {
   if (readerCapsuleDiv) return readerCapsuleDiv;
   readerCapsuleDiv = document.createElement('div');
   readerCapsuleDiv.id = 'ai-reader-capsule';
+  readerCapsuleDiv.setAttribute('data-ai-translator-ui', 'true');
   readerCapsuleDiv.innerHTML = `
     <span class="capsule-status-dot"></span>
     <span class="capsule-text" id="ai-capsule-text">Ready</span>
@@ -584,7 +858,7 @@ async function processPageTranslationBatch() {
 }
 
 function observeNewNodes(root) {
-  if (!isTranslated) return;
+  if (!isTranslated || isExtensionUiNode(root)) return;
   const textEntries = gatherTexts(root);
   const newElements = new Map();
   for (const entry of textEntries) {
@@ -674,8 +948,10 @@ async function translatePage(mode, sourceLang, targetLang) {
   // Setup MutationObserver to catch dynamically loaded content
   pageTranslationMutationObserver = new MutationObserver((mutations) => {
     mutations.forEach(mutation => {
+      if (isExtensionUiNode(mutation.target)) return;
       if (mutation.addedNodes.length > 0) {
         mutation.addedNodes.forEach(node => {
+          if (isExtensionUiNode(node)) return;
           if (node.nodeType === Node.ELEMENT_NODE) {
             observeNewNodes(node);
           } else if (node.nodeType === Node.TEXT_NODE) {
@@ -784,7 +1060,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'translate') {
     restorePage();
     translatePage(
-      request.mode || 'translate-only',
+      request.mode || 'bilingual',
       request.sourceLang || 'en',
       request.targetLang || 'zh'
     ).then(count => {
@@ -816,6 +1092,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'update_capsule_visibility') {
     showReaderCapsule = !!request.show;
     updateReaderCapsule();
+    sendResponse({ ok: true });
+    return true;
+  }
+
+  if (request.action === 'open_manual_translator') {
+    openManualTranslatorWindow(request);
     sendResponse({ ok: true });
     return true;
   }
@@ -857,6 +1139,7 @@ let tooltipDiv = null;
 let tooltipOriginal = null;
 let tooltipResult = null;
 let bubbleDiv = null;
+let manualWindowDiv = null;
 let currentSelectedText = '';
 
 async function showSelectionTranslation(text, pageX, pageY) {
@@ -911,6 +1194,7 @@ function createBubble() {
   if (bubbleDiv) return bubbleDiv;
   bubbleDiv = document.createElement('div');
   bubbleDiv.id = 'ai-web-translator-bubble';
+  bubbleDiv.setAttribute('data-ai-translator-ui', 'true');
   bubbleDiv.setAttribute('title', 'Translate');
   bubbleDiv.innerHTML = `
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -943,6 +1227,7 @@ function createTooltip() {
   if (tooltipDiv) return tooltipDiv;
   tooltipDiv = document.createElement('div');
   tooltipDiv.id = 'ai-web-translator-tooltip';
+  tooltipDiv.setAttribute('data-ai-translator-ui', 'true');
   tooltipDiv.innerHTML = `
     <div class="tooltip-header">
       <span>Nano local translator</span>
@@ -991,6 +1276,7 @@ function isContextValid() {
     try {
       document.removeEventListener('mouseup', onMouseUp);
       document.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('keydown', onGlobalKeyDown, true);
     } catch (e) { }
     return false;
   }
@@ -1004,6 +1290,7 @@ async function onMouseUp(e) {
   if (!s2tTranslateEnabled) return;
   if (tooltipDiv && tooltipDiv.contains(e.target)) return;
   if (bubbleDiv && bubbleDiv.contains(e.target)) return;
+  if (manualWindowDiv && manualWindowDiv.contains(e.target)) return;
 
   if (s2tTriggerMode === 'alt' && !e.altKey) return;
   if (s2tTriggerMode === 'ctrl' && !e.ctrlKey && !e.metaKey) return;
@@ -1071,8 +1358,29 @@ function onMouseDown(e) {
   } catch (err) { }
 }
 
+function onGlobalKeyDown(e) {
+  if (!isContextValid()) return;
+  if (e.key !== 'Escape') return;
+  let closedAny = false;
+  if (bubbleDiv && bubbleDiv.style.display !== 'none') {
+    bubbleDiv.style.display = 'none';
+    closedAny = true;
+  }
+  if (tooltipDiv && tooltipDiv.style.display !== 'none') {
+    tooltipDiv.style.display = 'none';
+    closedAny = true;
+  }
+  if (closedAny) {
+    try {
+      const p = chrome.runtime.sendMessage({ type: 'stopSpeak' });
+      if (p && typeof p.catch === 'function') p.catch(() => { });
+    } catch (err) { }
+  }
+}
+
 document.addEventListener('mouseup', onMouseUp);
 document.addEventListener('mousedown', onMouseDown);
+window.addEventListener('keydown', onGlobalKeyDown, true);
 
 // ============================================
 // Hover Translation Feature
@@ -1098,8 +1406,9 @@ function initHoverTranslation() {
 
   document.addEventListener('mousemove', (e) => {
     if (!isExtEnabled || !hoverTranslateEnabled) return;
-    // Don't trigger if we're hovering inside our own tooltip
+    // Don't trigger if we're hovering inside our own tooltip or manual translator
     if (tooltipDiv && tooltipDiv.contains(e.target)) return;
+    if (manualWindowDiv && manualWindowDiv.contains(e.target)) return;
 
     clearTimeout(hoverTimer);
 
@@ -1523,6 +1832,7 @@ function startOcrCropOverlay(dataUrl) {
 
   const overlay = document.createElement('div');
   overlay.className = 'ai-crop-overlay';
+  overlay.setAttribute('data-ai-translator-ui', 'true');
   Object.assign(overlay.style, {
     position: 'fixed', top: '0', left: '0', width: '100vw', height: '100vh',
     zIndex: '2147483647', cursor: 'crosshair', background: 'rgba(0,0,0,0.3)',
@@ -1646,6 +1956,7 @@ function processOcrCrop(dataUrl, x, y, w, h) {
 function createOcrPopup(x, y, initialOpacity = '1', isBilingual = true, fontColor = '#ffffff') {
   const popup = document.createElement('div');
   popup.className = 'ai-ocr-popup';
+  popup.setAttribute('data-ai-translator-ui', 'true');
   Object.assign(popup.style, {
     position: 'fixed',
     left: Math.min(x, window.innerWidth - 300) + 'px',
@@ -1802,3 +2113,476 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     });
   }
 });
+
+// ============================================
+// Manual Input Translator Floating Window
+// ============================================
+const MANUAL_LANGUAGES = [
+  ['ar', 'Arabic'], ['bg', 'Bulgarian'], ['bn', 'Bengali'], ['cs', 'Czech'],
+  ['da', 'Danish'], ['de', 'German'], ['el', 'Greek'], ['en', 'English'],
+  ['es', 'Spanish'], ['fi', 'Finnish'], ['fr', 'French'], ['hi', 'Hindi'],
+  ['hr', 'Croatian'], ['hu', 'Hungarian'], ['id', 'Indonesian'], ['it', 'Italian'],
+  ['iw', 'Hebrew'], ['ja', 'Japanese'], ['kn', 'Kannada'], ['ko', 'Korean'],
+  ['lt', 'Lithuanian'], ['mr', 'Marathi'], ['nl', 'Dutch'], ['no', 'Norwegian'],
+  ['pl', 'Polish'], ['pt', 'Portuguese'], ['ro', 'Romanian'], ['ru', 'Russian'],
+  ['sk', 'Slovak'], ['sl', 'Slovenian'], ['sv', 'Swedish'], ['ta', 'Tamil'],
+  ['te', 'Telugu'], ['th', 'Thai'], ['tr', 'Turkish'], ['uk', 'Ukrainian'],
+  ['vi', 'Vietnamese'], ['zh', 'Chinese (Simplified)'], ['zh-Hant', 'Chinese (Traditional)']
+];
+
+const MANUAL_I18N = {
+  en: {
+    title: 'Nano local translator',
+    autoDetect: 'Auto Detect',
+    placeholder: 'Type or paste text to translate...',
+    translate: 'Translate',
+    translating: 'Translating...',
+    clear: 'Clear',
+    copy: 'Copy',
+    copied: 'Copied',
+    close: 'Close',
+    failed: 'Translation failed. Built-in AI may not be ready.'
+  },
+  zh: {
+    title: 'Nano local translator',
+    autoDetect: '自动检测',
+    placeholder: '输入或粘贴要翻译的文本...',
+    translate: '翻译',
+    translating: '翻译中...',
+    clear: '清空',
+    copy: '复制',
+    copied: '已复制',
+    close: '关闭',
+    failed: '翻译失败，内置 AI 可能尚未就绪。'
+  },
+  'zh-Hant': {
+    title: 'Nano local translator',
+    autoDetect: '自動檢測',
+    placeholder: '輸入或貼上要翻譯的文本...',
+    translate: '翻譯',
+    translating: '翻譯中...',
+    clear: '清空',
+    copy: '複製',
+    copied: '已複製',
+    close: '關閉',
+    failed: '翻譯失敗，內建 AI 可能尚未就緒。'
+  },
+  ja: {
+    title: 'Nano local translator',
+    autoDetect: '自動検出',
+    placeholder: '翻訳するテキストを入力または貼り付け...',
+    translate: '翻訳',
+    translating: '翻訳中...',
+    clear: 'クリア',
+    copy: 'コピー',
+    copied: 'コピー済み',
+    close: '閉じる',
+    failed: '翻訳に失敗しました。組み込みAIが準備できていない可能性があります。'
+  },
+  es: {
+    title: 'Nano local translator',
+    autoDetect: 'Detección automática',
+    placeholder: 'Escriba o pegue texto para traducir...',
+    translate: 'Traducir',
+    translating: 'Traduciendo...',
+    clear: 'Limpiar',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    close: 'Cerrar',
+    failed: 'Error de traducción.'
+  },
+  fr: {
+    title: 'Nano local translator',
+    autoDetect: 'Détection automatique',
+    placeholder: 'Saisissez ou collez le texte à traduire...',
+    translate: 'Traduire',
+    translating: 'Traduction...',
+    clear: 'Effacer',
+    copy: 'Copier',
+    copied: 'Copié',
+    close: 'Fermer',
+    failed: 'Échec de la traduction.'
+  },
+  de: {
+    title: 'Nano local translator',
+    autoDetect: 'Automatische Erkennung',
+    placeholder: 'Text zum Übersetzen eingeben oder einfügen...',
+    translate: 'Übersetzen',
+    translating: 'Wird übersetzt...',
+    clear: 'Löschen',
+    copy: 'Kopieren',
+    copied: 'Kopiert',
+    close: 'Schließen',
+    failed: 'Übersetzung fehlgeschlagen.'
+  },
+  ru: {
+    title: 'Nano local translator',
+    autoDetect: 'Автоопределение',
+    placeholder: 'Введите или вставьте текст для перевода...',
+    translate: 'Перевести',
+    translating: 'Перевод...',
+    clear: 'Очистить',
+    copy: 'Копировать',
+    copied: 'Скопировано',
+    close: 'Закрыть',
+    failed: 'Ошибка перевода.'
+  },
+  ar: {
+    title: 'Nano local translator',
+    autoDetect: 'اكتشاف تلقائي',
+    placeholder: 'اكتب أو الصق النص للترجمة...',
+    translate: 'ترجمة',
+    translating: 'جاري الترجمة...',
+    clear: 'مسح',
+    copy: 'نسخ',
+    copied: 'تم النسخ',
+    close: 'إغلاق',
+    failed: 'فشلت الترجمة.'
+  }
+};
+
+function isMacPlatform() {
+  const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+  return /mac/i.test(platform) || /macintosh|mac os x/i.test(navigator.userAgent || '');
+}
+
+function getManualDict(uiLang) {
+  return MANUAL_I18N[uiLang] || MANUAL_I18N.en;
+}
+
+let manualDebounceTimer = null;
+let manualTranslateSeq = 0;
+
+function createManualTranslatorWindow() {
+  if (manualWindowDiv) return manualWindowDiv;
+
+  const isMac = isMacPlatform();
+  manualWindowDiv = document.createElement('div');
+  manualWindowDiv.id = 'ai-manual-translator-window';
+  manualWindowDiv.setAttribute('data-ai-translator-ui', 'true');
+  if (isMac) {
+    manualWindowDiv.classList.add('is-mac');
+  }
+
+  manualWindowDiv.innerHTML = `
+    <div class="manual-header" id="ai-manual-header">
+      <div class="manual-title">
+        <span id="ai-manual-title-text">Nano local translator</span>
+        <span style="font-size:10px;opacity:0.65;">✧</span>
+      </div>
+      <button type="button" class="manual-close-btn" id="ai-manual-close-btn" title="Close">✕</button>
+    </div>
+    <div class="manual-lang-row">
+      <select class="manual-lang-select" id="ai-manual-source"></select>
+      <button type="button" class="manual-swap-btn" id="ai-manual-swap" title="Swap">⇄</button>
+      <select class="manual-lang-select" id="ai-manual-target"></select>
+    </div>
+    <textarea class="manual-textarea" id="ai-manual-input" rows="3"></textarea>
+    <div class="manual-actions-row">
+      <div class="manual-tool-group">
+        <button type="button" class="manual-icon-btn" id="ai-manual-speak-orig" title="Speak">🔊</button>
+        <button type="button" class="manual-icon-btn" id="ai-manual-clear">Clear</button>
+      </div>
+      <button type="button" class="manual-translate-submit" id="ai-manual-translate-btn">Translate</button>
+    </div>
+    <div class="manual-result-box" id="ai-manual-result-box">
+      <div class="manual-result-tools">
+        <button type="button" class="manual-icon-btn" id="ai-manual-speak-res" title="Speak">🔊</button>
+        <button type="button" class="manual-icon-btn" id="ai-manual-copy-btn">Copy</button>
+      </div>
+      <div class="manual-result-text" id="ai-manual-result"></div>
+    </div>
+  `;
+
+  document.body.appendChild(manualWindowDiv);
+
+  const header = manualWindowDiv.querySelector('#ai-manual-header');
+  const closeBtn = manualWindowDiv.querySelector('#ai-manual-close-btn');
+  const sourceSelect = manualWindowDiv.querySelector('#ai-manual-source');
+  const targetSelect = manualWindowDiv.querySelector('#ai-manual-target');
+  const swapBtn = manualWindowDiv.querySelector('#ai-manual-swap');
+  const inputEl = manualWindowDiv.querySelector('#ai-manual-input');
+  const clearBtn = manualWindowDiv.querySelector('#ai-manual-clear');
+  const speakOrigBtn = manualWindowDiv.querySelector('#ai-manual-speak-orig');
+  const translateSubmitBtn = manualWindowDiv.querySelector('#ai-manual-translate-btn');
+  const resultBox = manualWindowDiv.querySelector('#ai-manual-result-box');
+  const resultTextEl = manualWindowDiv.querySelector('#ai-manual-result');
+  const speakResBtn = manualWindowDiv.querySelector('#ai-manual-speak-res');
+  const copyBtn = manualWindowDiv.querySelector('#ai-manual-copy-btn');
+
+  // Populate language dropdowns
+  const autoOpt = new Option('Auto Detect', 'auto');
+  sourceSelect.appendChild(autoOpt);
+  for (const [code, name] of MANUAL_LANGUAGES) {
+    sourceSelect.appendChild(new Option(name, code));
+    targetSelect.appendChild(new Option(name, code));
+  }
+
+  let currentUiLang = 'en';
+  const applyManualLabels = (uiLang) => {
+    currentUiLang = uiLang || 'en';
+    const d = getManualDict(currentUiLang);
+    autoOpt.textContent = d.autoDetect;
+    inputEl.placeholder = d.placeholder;
+    translateSubmitBtn.textContent = d.translate;
+    clearBtn.textContent = d.clear;
+    copyBtn.textContent = d.copy;
+    closeBtn.title = d.close;
+  };
+
+  async function runManualTranslate() {
+    const text = inputEl.value.trim();
+    if (!text) {
+      manualTranslateSeq++;
+      resultBox.style.display = 'none';
+      resultTextEl.textContent = '';
+      return;
+    }
+    const seq = ++manualTranslateSeq;
+    const d = getManualDict(currentUiLang);
+    translateSubmitBtn.disabled = true;
+    translateSubmitBtn.textContent = d.translating;
+    resultBox.style.display = 'flex';
+    resultTextEl.textContent = d.translating;
+    speakResBtn.style.display = 'none';
+
+    try {
+      if (!isContextValid()) throw new Error('Context invalidated');
+      const resp = await chrome.runtime.sendMessage({
+        type: 'translate',
+        texts: [text],
+        sourceLang: sourceSelect.value || 'auto',
+        targetLang: targetSelect.value || 'zh'
+      });
+      if (seq !== manualTranslateSeq) return;
+      if (resp && resp.translations && resp.translations[text] !== undefined && !resp.error) {
+        resultTextEl.textContent = resp.translations[text];
+        speakResBtn.style.display = 'inline-block';
+      } else {
+        resultTextEl.textContent = (resp && resp.error) ? resp.error : d.failed;
+      }
+    } catch (err) {
+      if (seq !== manualTranslateSeq) return;
+      resultTextEl.textContent = d.failed;
+    } finally {
+      if (seq === manualTranslateSeq) {
+        translateSubmitBtn.disabled = false;
+        translateSubmitBtn.textContent = getManualDict(currentUiLang).translate;
+      }
+    }
+  }
+
+  function closeManualWindow() {
+    clearTimeout(manualDebounceTimer);
+    manualTranslateSeq++;
+    manualWindowDiv.style.display = 'none';
+    try {
+      const p = chrome.runtime.sendMessage({ type: 'stopSpeak' });
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeManualWindow();
+  });
+
+  swapBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (sourceSelect.value === 'auto') return;
+    const prevSrc = sourceSelect.value;
+    sourceSelect.value = targetSelect.value;
+    targetSelect.value = prevSrc;
+    if (inputEl.value.trim()) runManualTranslate();
+  });
+
+  sourceSelect.addEventListener('change', () => {
+    if (inputEl.value.trim()) runManualTranslate();
+  });
+  targetSelect.addEventListener('change', () => {
+    if (inputEl.value.trim()) runManualTranslate();
+  });
+
+  clearBtn.addEventListener('click', () => {
+    clearTimeout(manualDebounceTimer);
+    manualTranslateSeq++;
+    inputEl.value = '';
+    resultBox.style.display = 'none';
+    resultTextEl.textContent = '';
+    inputEl.focus();
+  });
+
+  speakOrigBtn.addEventListener('click', () => {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    const lang = sourceSelect.value === 'auto' ? 'en' : sourceSelect.value;
+    chrome.runtime.sendMessage({ type: 'speak', text, lang }).catch(() => {});
+  });
+
+  speakResBtn.addEventListener('click', () => {
+    const text = resultTextEl.textContent.trim();
+    if (!text) return;
+    const lang = targetSelect.value || 'zh';
+    chrome.runtime.sendMessage({ type: 'speak', text, lang }).catch(() => {});
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    const text = resultTextEl.textContent;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      const d = getManualDict(currentUiLang);
+      copyBtn.textContent = '✓ ' + d.copied;
+      setTimeout(() => {
+        copyBtn.textContent = getManualDict(currentUiLang).copy;
+      }, 1200);
+    } catch (e) {}
+  });
+
+  translateSubmitBtn.addEventListener('click', () => {
+    clearTimeout(manualDebounceTimer);
+    runManualTranslate();
+  });
+
+  inputEl.addEventListener('input', () => {
+    clearTimeout(manualDebounceTimer);
+    if (!inputEl.value.trim()) {
+      manualTranslateSeq++;
+      resultBox.style.display = 'none';
+      resultTextEl.textContent = '';
+      return;
+    }
+    manualDebounceTimer = setTimeout(runManualTranslate, 600);
+  });
+
+  inputEl.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      clearTimeout(manualDebounceTimer);
+      runManualTranslate();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeManualWindow();
+    }
+  });
+
+  // Isolate events from host page shortcuts and select-to-translate listeners
+  ['mousedown', 'mouseup', 'keydown', 'keyup', 'keypress'].forEach((evtName) => {
+    manualWindowDiv.addEventListener(evtName, (e) => {
+      e.stopPropagation();
+      if (evtName === 'keydown' && e.key === 'Escape') {
+        closeManualWindow();
+      }
+    });
+  });
+
+  // Global Esc to close manual window even when focus is outside
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && manualWindowDiv && manualWindowDiv.style.display === 'flex') {
+      e.preventDefault();
+      closeManualWindow();
+    }
+  }, true);
+
+  // Draggable header (using window capture mouseup + buttons check to prevent sticking)
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let origLeft = 0;
+  let origTop = 0;
+
+  const stopDragging = () => {
+    if (!dragging) return;
+    dragging = false;
+  };
+
+  header.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.target.closest('button, select')) return;
+    dragging = true;
+    const rect = manualWindowDiv.getBoundingClientRect();
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    origLeft = rect.left;
+    origTop = rect.top;
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    if ((e.buttons & 1) === 0) {
+      stopDragging();
+      return;
+    }
+    const nextLeft = Math.max(8, Math.min(window.innerWidth - 80, origLeft + e.clientX - dragStartX));
+    const nextTop = Math.max(8, Math.min(window.innerHeight - 50, origTop + e.clientY - dragStartY));
+    manualWindowDiv.style.left = `${nextLeft}px`;
+    manualWindowDiv.style.top = `${nextTop}px`;
+  }, true);
+
+  window.addEventListener('mouseup', stopDragging, true);
+  window.addEventListener('blur', stopDragging);
+
+  manualWindowDiv._syncSettings = (opts = {}) => {
+    if (opts.uiLang) applyManualLabels(opts.uiLang);
+    if (opts.sourceLang && sourceSelect.querySelector(`option[value="${opts.sourceLang}"]`)) {
+      sourceSelect.value = opts.sourceLang;
+    }
+    if (opts.targetLang && targetSelect.querySelector(`option[value="${opts.targetLang}"]`)) {
+      targetSelect.value = opts.targetLang;
+    }
+  };
+
+  // Live-sync language & UI settings when user changes main settings
+  chrome.storage.onChanged.addListener((changes) => {
+    const updates = {};
+    if (changes.uiLang) updates.uiLang = changes.uiLang.newValue;
+    if (changes.sourceLang) updates.sourceLang = changes.sourceLang.newValue;
+    if (changes.targetLang) updates.targetLang = changes.targetLang.newValue;
+    if (Object.keys(updates).length > 0) {
+      manualWindowDiv._syncSettings(updates);
+      if ((updates.sourceLang || updates.targetLang) && manualWindowDiv.style.display === 'flex' && inputEl.value.trim()) {
+        clearTimeout(manualDebounceTimer);
+        runManualTranslate();
+      }
+    }
+  });
+
+  return manualWindowDiv;
+}
+
+function getDefaultManualTargetLang() {
+  const browserLang = navigator.language || 'en';
+  if (browserLang.startsWith('zh')) {
+    return (browserLang.toLowerCase() === 'zh-tw' || browserLang.toLowerCase() === 'zh-hk') ? 'zh-Hant' : 'zh';
+  }
+  const shortCode = browserLang.split('-')[0];
+  const match = MANUAL_LANGUAGES.find(l => l[0] === shortCode);
+  return match ? shortCode : 'zh';
+}
+
+function openManualTranslatorWindow(opts = {}) {
+  const win = createManualTranslatorWindow();
+  chrome.storage.local.get(['sourceLang', 'targetLang', 'uiLang'], (res) => {
+    const defaultUiLang = (navigator.language || 'en').startsWith('zh') ? 'zh' : 'en';
+    win._syncSettings({
+      uiLang: opts.uiLang || res.uiLang || defaultUiLang,
+      sourceLang: opts.sourceLang || res.sourceLang || 'en',
+      targetLang: opts.targetLang || res.targetLang || getDefaultManualTargetLang()
+    });
+  });
+
+  if (win.style.display !== 'flex') {
+    const winWidth = Math.min(380, window.innerWidth - 24);
+    const left = Math.max(12, Math.round((window.innerWidth - winWidth) / 2));
+    const top = Math.max(20, Math.min(80, Math.round(window.innerHeight * 0.12)));
+    win.style.left = `${left}px`;
+    win.style.top = `${top}px`;
+    win.style.display = 'flex';
+  }
+
+  const inputEl = win.querySelector('#ai-manual-input');
+  if (inputEl) {
+    setTimeout(() => inputEl.focus(), 30);
+  }
+}

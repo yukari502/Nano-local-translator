@@ -20,10 +20,10 @@ const I18N = {
     tabTranslate: "Translate", backBtn: "Back",
     sourceLang: "Source Language", targetLang: "Target Language", displayMode: "Display Mode",
     translateOnly: "Translate Only", bilingual: "Bilingual",
-    translateBtn: "Translate Page", restoreBtn: "Restore Original",
+    translateBtn: "Translate Page", restoreBtn: "Restore Original", manualTranslateBtn: "Text Input Translator",
     translatingBtn: "Translating...", reTranslateBtn: "Re-translate", statusTranslating: "Translating...", statusActive: "Active (Scroll to translate)", statusReady: "Ready",
     s2tTrigger: "Trigger Mode", s2tTriggerBubble: "Show Bubble", s2tTriggerAlt: "Alt + Select", s2tTriggerCtrl: "Ctrl/Cmd + Select", s2tTriggerDirect: "Direct Translate",
-    showReaderCapsule: "Floating Reader Capsule", excludedDomains: "Excluded Domains (One per line)", modelDownloading: "Downloading Model",
+    showReaderCapsule: "Floating Reader Capsule", memoryCacheLabel: "In-Memory Session Cache", memoryCacheTooltip: "Caches translations in memory for the current session only (up to 1000 items, never saved to disk).", excludedDomains: "Excluded Domains (One per line)", modelDownloading: "Downloading Model",
     pageStatus: "Page status:", translatedNodes: "Translated:",
     uiLang: "UI Language", saveSettings: "Save Settings",
     supportDev: "If you find this project helpful, you can Buy Me a Coffee.", buyCoffee: "Buy me a coffee ☕",
@@ -79,10 +79,10 @@ const I18N = {
     tabTranslate: "翻译", backBtn: "返回",
     sourceLang: "源语言", targetLang: "目标语言", displayMode: "显示模式",
     translateOnly: "仅翻译", bilingual: "双语对照",
-    translateBtn: "翻译页面", restoreBtn: "恢复原文",
+    translateBtn: "翻译页面", restoreBtn: "恢复原文", manualTranslateBtn: "输入文本翻译",
     translatingBtn: "翻译中...", reTranslateBtn: "重新翻译", statusTranslating: "翻译中...", statusActive: "活动中 (滚动自动翻译)", statusReady: "就绪",
     s2tTrigger: "触发方式", s2tTriggerBubble: "显示小球", s2tTriggerAlt: "按住 Alt 选词", s2tTriggerCtrl: "按住 Ctrl/Cmd 选词", s2tTriggerDirect: "直接划词翻译",
-    showReaderCapsule: "页面悬浮阅读胶囊", excludedDomains: "排除域名（免翻列表，每行一个）", modelDownloading: "正在下载翻译模型",
+    showReaderCapsule: "页面悬浮阅读胶囊", memoryCacheLabel: "仅内存会话缓存 (LRU)", memoryCacheTooltip: "仅在当前会话内存中缓存最近 1000 条翻译结果（不写入硬盘，关闭即销毁）。", excludedDomains: "排除域名（免翻列表，每行一个）", modelDownloading: "正在下载翻译模型",
     pageStatus: "页面状态:", translatedNodes: "已翻译:",
     uiLang: "界面语言", saveSettings: "保存设置",
     supportDev: "如果你觉得这个项目有帮助，可以请我喝杯咖啡。", buyCoffee: "请我喝杯咖啡 ☕",
@@ -138,10 +138,10 @@ const I18N = {
     tabTranslate: "翻譯", backBtn: "返回",
     sourceLang: "來源語言", targetLang: "目標語言", displayMode: "顯示模式",
     translateOnly: "僅翻譯", bilingual: "雙語對照",
-    translateBtn: "翻譯頁面", restoreBtn: "恢復原文",
+    translateBtn: "翻譯頁面", restoreBtn: "恢復原文", manualTranslateBtn: "輸入文本翻譯",
     translatingBtn: "翻譯中...", reTranslateBtn: "重新翻譯", statusTranslating: "翻譯中...", statusActive: "活動中 (滾動自動翻譯)", statusReady: "就緒",
     s2tTrigger: "觸發方式", s2tTriggerBubble: "顯示小球", s2tTriggerAlt: "按住 Alt 選詞", s2tTriggerCtrl: "按住 Ctrl/Cmd 選詞", s2tTriggerDirect: "直接劃詞翻譯",
-    showReaderCapsule: "頁面懸浮閱讀膠囊", excludedDomains: "排除域名（免翻列表，每行一個）", modelDownloading: "正在下載翻譯模型",
+    showReaderCapsule: "頁面懸浮閱讀膠囊", memoryCacheLabel: "僅記憶體會話快取 (LRU)", memoryCacheTooltip: "僅在當前會話記憶體中快取最近 1000 條翻譯結果（不寫入硬碟，關閉即銷毀）。", excludedDomains: "排除域名（免翻列表，每行一個）", modelDownloading: "正在下載翻譯模型",
     pageStatus: "頁面狀態:", translatedNodes: "已翻譯:",
     uiLang: "介面語言", saveSettings: "保存設置",
     supportDev: "如果您覺得這個專案有幫助，可以請我喝杯咖啡。", buyCoffee: "請我喝杯咖啡 ☕",
@@ -197,10 +197,10 @@ const I18N = {
     tabTranslate: "翻訳", backBtn: "戻る",
     sourceLang: "翻訳元", targetLang: "翻訳先", displayMode: "表示モード",
     translateOnly: "翻訳のみ", bilingual: "2言語表示",
-    translateBtn: "ページを翻訳", restoreBtn: "原文に戻す",
+    translateBtn: "ページを翻訳", restoreBtn: "原文に戻す", manualTranslateBtn: "テキスト入力翻訳",
     translatingBtn: "翻訳中...", reTranslateBtn: "再翻訳", statusTranslating: "翻訳中...", statusActive: "有効 (スクロールで自動翻訳)", statusReady: "準備完了",
     s2tTrigger: "トリガー方式", s2tTriggerBubble: "バブル表示", s2tTriggerAlt: "Alt 押しながら選択", s2tTriggerCtrl: "Ctrl/Cmd 押しながら選択", s2tTriggerDirect: "即時選択翻訳",
-    showReaderCapsule: "フローティング読書カプセル", excludedDomains: "除外ドメイン（1行に1つ）", modelDownloading: "モデルダウンロード中",
+    showReaderCapsule: "フローティング読書カプセル", memoryCacheLabel: "メモリ内セッションキャッシュ", memoryCacheTooltip: "現在のセッション中のみメモリ内に最大1000件キャッシュします（ディスクには保存されません）。", excludedDomains: "除外ドメイン（1行に1つ）", modelDownloading: "モデルダウンロード中",
     pageStatus: "ステータス:", translatedNodes: "翻訳済み:",
     uiLang: "UI言語", saveSettings: "設定を保存",
     supportDev: "このプロジェクトが役立ったら、コーヒーをご馳走してください。", buyCoffee: "コーヒーを奢る ☕",
@@ -254,7 +254,7 @@ const I18N = {
     tabTranslate: "Traducir", backBtn: "Atrás",
     sourceLang: "Idioma de origen", targetLang: "Idioma de destino", displayMode: "Modo de visualización",
     translateOnly: "Solo traducir", bilingual: "Bilingüe",
-    translateBtn: "Traducir página", restoreBtn: "Restaurar original",
+    translateBtn: "Traducir página", restoreBtn: "Restaurar original", manualTranslateBtn: "Traductor de texto",
     translatingBtn: "Traduciendo...", reTranslateBtn: "Volver a traducir", statusTranslating: "Traduciendo...", statusActive: "Activo (Desplaza para traducir)", statusReady: "Listo",
     pageStatus: "Estado:", translatedNodes: "Traducidos:",
     uiLang: "Idioma de UI", saveSettings: "Guardar",
@@ -269,7 +269,7 @@ const I18N = {
     translationSettings: "Ajustes de traducción",
     pluginSettings: "Ajustes de extensión", uiLanguage: "Idioma de UI",
     saveSettingsBtn: "Guardar Ajustes",
-    openSourceNotice: "Este es un proyecto de código abierto.",
+    openSourceNotice: "Este es un proyecto de código abierto.", memoryCacheLabel: "Caché de sesión en memoria", memoryCacheTooltip: "Almacena traducciones solo en memoria durante la sesión actual (sin guardar en disco).",
     welcomeTitle: "¡Bienvenido!",
     welcomeP1: "Este es un traductor rápido de código abierto basado en la IA integrada de Chrome.",
     welcomeP2: "Todas las traducciones se procesan localmente en su dispositivo para total privacidad.",
@@ -285,7 +285,7 @@ const I18N = {
     tabTranslate: "Traduire", backBtn: "Retour",
     sourceLang: "Langue source", targetLang: "Langue cible", displayMode: "Mode d'affichage",
     translateOnly: "Traduire uniquement", bilingual: "Bilingue",
-    translateBtn: "Traduire la page", restoreBtn: "Restaurer l'original",
+    translateBtn: "Traduire la page", restoreBtn: "Restaurer l'original", manualTranslateBtn: "Traducteur de texte",
     translatingBtn: "Traduction...", reTranslateBtn: "Retraduire", statusTranslating: "Traduction...", statusActive: "Actif (Faites défiler pour traduire)", statusReady: "Prêt",
     pageStatus: "Statut :", translatedNodes: "Traduits :",
     uiLang: "Langue de l'interface", saveSettings: "Enregistrer",
@@ -300,7 +300,7 @@ const I18N = {
     translationSettings: "Paramètres de traduction",
     pluginSettings: "Paramètres de l'extension", uiLanguage: "Langue de l'interface",
     saveSettingsBtn: "Enregistrer",
-    openSourceNotice: "Ceci est un projet open source.",
+    openSourceNotice: "Ceci est un projet open source.", memoryCacheLabel: "Cache de session en mémoire", memoryCacheTooltip: "Met en cache les traductions en mémoire uniquement pour la session en cours.",
     welcomeTitle: "Bienvenue !",
     welcomeP1: "Il s'agit d'un traducteur rapide open-source basé sur l'IA intégrée de Chrome.",
     welcomeP2: "Toutes les traductions sont traitées localement sur votre appareil pour une confidentialité totale.",
@@ -316,7 +316,7 @@ const I18N = {
     tabTranslate: "Übersetzen", backBtn: "Zurück",
     sourceLang: "Ausgangssprache", targetLang: "Zielsprache", displayMode: "Anzeigemodus",
     translateOnly: "Nur übersetzen", bilingual: "Zweisprachig",
-    translateBtn: "Seite übersetzen", restoreBtn: "Original wiederherstellen",
+    translateBtn: "Seite übersetzen", restoreBtn: "Original wiederherstellen", manualTranslateBtn: "Texteingabe-Übersetzer",
     translatingBtn: "Übersetzen...", reTranslateBtn: "Erneut übersetzen", statusTranslating: "Wird übersetzt...", statusActive: "Aktiv (Scrollen zum Übersetzen)", statusReady: "Bereit",
     pageStatus: "Status:", translatedNodes: "Übersetzt:",
     uiLang: "UI-Sprache", saveSettings: "Speichern",
@@ -331,7 +331,7 @@ const I18N = {
     translationSettings: "Übersetzungseinstellungen",
     pluginSettings: "Plugin-Einstellungen", uiLanguage: "UI-Sprache",
     saveSettingsBtn: "Einstellungen speichern",
-    openSourceNotice: "Dies ist ein Open-Source-Projekt.",
+    openSourceNotice: "Dies ist ein Open-Source-Projekt.", memoryCacheLabel: "Sitzungscache im Arbeitsspeicher", memoryCacheTooltip: "Speichert Übersetzungen nur im Arbeitsspeicher für die aktuelle Sitzung.",
     welcomeTitle: "Willkommen!",
     welcomeP1: "Dies ist ein schneller Open-Source-Übersetzer, der auf der integrierten KI von Chrome basiert.",
     welcomeP2: "Alle Übersetzungen werden lokal auf Ihrem Gerät verarbeitet, um vollständige Privatsphäre zu gewährleisten.",
@@ -347,7 +347,7 @@ const I18N = {
     tabTranslate: "Перевод", backBtn: "Назад",
     sourceLang: "Исходный язык", targetLang: "Целевой язык", displayMode: "Режим отображения",
     translateOnly: "Только перевод", bilingual: "Двуязычный",
-    translateBtn: "Перевести страницу", restoreBtn: "Восстановить оригинал",
+    translateBtn: "Перевести страницу", restoreBtn: "Восстановить оригинал", manualTranslateBtn: "Перевод текста",
     translatingBtn: "Перевод...", reTranslateBtn: "Перевести снова", statusTranslating: "Переводится...", statusActive: "Активно (Прокрутите для перевода)", statusReady: "Готово",
     pageStatus: "Статус:", translatedNodes: "Переведено:",
     uiLang: "Язык интерфейса", saveSettings: "Сохранить",
@@ -362,7 +362,7 @@ const I18N = {
     translationSettings: "Настройки перевода",
     pluginSettings: "Настройки плагина", uiLanguage: "Язык интерфейса",
     saveSettingsBtn: "Сохранить настройки",
-    openSourceNotice: "Это проект с открытым исходным кодом.",
+    openSourceNotice: "Это проект с открытым исходным кодом.", memoryCacheLabel: "Кэш сессии в памяти", memoryCacheTooltip: "Кэширует переводы только в оперативной памяти на время текущей сессии.",
     welcomeTitle: "Добро пожаловать!",
     welcomeP1: "Это быстрый переводчик с открытым исходным кодом на базе встроенного ИИ Chrome.",
     welcomeP2: "Все переводы обрабатываются локально на вашем устройстве для обеспечения полной конфиденциальности.",
@@ -378,7 +378,7 @@ const I18N = {
     tabTranslate: "ترجمة", backBtn: "عودة",
     sourceLang: "اللغة المصدر", targetLang: "اللغة الهدف", displayMode: "وضع العرض",
     translateOnly: "ترجمة فقط", bilingual: "ثنائي اللغة",
-    translateBtn: "ترجمة الصفحة", restoreBtn: "استعادة الأصل",
+    translateBtn: "ترجمة الصفحة", restoreBtn: "استعادة الأصل", manualTranslateBtn: "مترجم النصوص",
     translatingBtn: "جاري الترجمة...", reTranslateBtn: "إعادة الترجمة", statusTranslating: "جاري الترجمة...", statusActive: "نشط (مرر للترجمة)", statusReady: "جاهز",
     pageStatus: "الحالة:", translatedNodes: "المترجمة:",
     uiLang: "لغة الواجهة", saveSettings: "حفظ",
@@ -391,7 +391,7 @@ const I18N = {
     translationSettings: "إعدادات الترجمة",
     pluginSettings: "إعدادات الإضافة", uiLanguage: "لغة الواجهة",
     saveSettingsBtn: "حفظ الإعدادات",
-    openSourceNotice: "هذا مشروع مفتوح المصدر.",
+    openSourceNotice: "هذا مشروع مفتوح المصدر.", memoryCacheLabel: "ذاكرة التخزين المؤقت للجلسة", memoryCacheTooltip: "يخزن الترجمات في الذاكرة للجلسة الحالية فقط دون حفظها على القرص.",
     welcomeTitle: "مرحباً!",
     welcomeP1: "هذا مترجم سريع مفتوح المصدر يعتمد على الذكاء الاصطناعي المدمج في Chrome.",
     welcomeP2: "تتم معالجة جميع الترجمات محليًا على جهازك لضمان الخصوصية الكاملة.",
@@ -408,7 +408,7 @@ const I18N_PLACEHOLDERS = {
 };
 
 let currentTabId = null;
-let currentMode = 'translate-only';
+let currentMode = 'bilingual';
 let isExtEnabled = true;
 
 const $ = id => document.getElementById(id);
@@ -450,6 +450,7 @@ const modelProgressBar = $('modelProgressBar');
 const modelDownloadText = $('modelDownloadText');
 const s2tTriggerMode = $('s2tTriggerMode');
 const showReaderCapsuleSwitch = $('showReaderCapsuleSwitch');
+const useMemoryCacheSwitch = $('useMemoryCacheSwitch');
 const excludedDomains = $('excludedDomains');
 
 // TTS elements
@@ -581,7 +582,7 @@ async function init() {
     's2tTranslate', 'hoverTranslate', 'youtubeDualSubs', 'ocrTranslate', 'ocrAutoClose', 'ocrAutoCloseTime', 'ocrFontColor', 'ytSubColorMode', 'ytSubColor', 'ytSubOpacity', 'ytSubPosition', 'totalTranslates', 'hideWelcome', 'selectToTranslate',
     'ttsVoice', 'ttsRate', 'ttsPitch', 'ttsVolume',
     'translationEngine', 'customApiUrl', 'customModel', 'customApiKey', 'customConcurrency', 'customChunkSize', 'customPrompt', 'hideCustomModelWarning',
-    's2tTriggerMode', 'showReaderCapsule', 'excludedDomains'
+    's2tTriggerMode', 'showReaderCapsule', 'useMemoryCache', 'excludedDomains'
   ]);
   
   if (saved.totalTranslates) {
@@ -608,7 +609,7 @@ async function init() {
   if (saved.targetLang) {
     targetLang.value = saved.targetLang;
   }
-  if (saved.mode) setMode(saved.mode);
+  setMode(saved.mode || 'bilingual');
 
   // Engine settings load
   const engine = saved.translationEngine || 'chrome';
@@ -689,6 +690,9 @@ async function init() {
   if (showReaderCapsuleSwitch && saved.showReaderCapsule !== undefined) {
     showReaderCapsuleSwitch.checked = saved.showReaderCapsule;
   }
+  if (useMemoryCacheSwitch) {
+    useMemoryCacheSwitch.checked = (saved.useMemoryCache !== false);
+  }
   if (excludedDomains && saved.excludedDomains !== undefined) {
     excludedDomains.value = saved.excludedDomains;
   }
@@ -697,6 +701,29 @@ async function init() {
 
   translateBtn.addEventListener('click', onTranslate);
   restoreBtn.addEventListener('click', onRestore);
+  const openManualTranslateBtn = $('openManualTranslateBtn');
+  if (openManualTranslateBtn) {
+    openManualTranslateBtn.addEventListener('click', async () => {
+      saveSettings();
+      try {
+        await sendToTab({
+          action: 'open_manual_translator',
+          sourceLang: sourceLang.value,
+          targetLang: targetLang.value,
+          uiLang: uiLangSelect ? uiLangSelect.value : 'en'
+        });
+        window.close();
+      } catch (err) {
+        chrome.windows.create({
+          url: chrome.runtime.getURL('popup/manual.html'),
+          type: 'popup',
+          width: 420,
+          height: 500
+        });
+        window.close();
+      }
+    });
+  }
   modeTranslate.addEventListener('click', () => setMode('translate-only'));
   modeBilingual.addEventListener('click', () => setMode('bilingual'));
   sourceLang.addEventListener('change', saveSettings);
@@ -753,6 +780,16 @@ async function init() {
       await chrome.storage.local.set({ showReaderCapsule: e.target.checked });
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tab) chrome.tabs.sendMessage(tab.id, { action: 'update_capsule_visibility', show: e.target.checked }).catch(() => {});
+    });
+  }
+
+  if (useMemoryCacheSwitch) {
+    useMemoryCacheSwitch.addEventListener('change', async (e) => {
+      const enabled = e.target.checked;
+      await chrome.storage.local.set({ useMemoryCache: enabled });
+      if (!enabled) {
+        chrome.runtime.sendMessage({ type: 'clearMemoryCache' }).catch(() => {});
+      }
     });
   }
 
@@ -1058,6 +1095,7 @@ async function onSaveSettings() {
     customPrompt: customPrompt ? customPrompt.value : '',
     s2tTriggerMode: s2tTriggerMode ? s2tTriggerMode.value : 'bubble',
     showReaderCapsule: showReaderCapsuleSwitch ? showReaderCapsuleSwitch.checked : true,
+    useMemoryCache: useMemoryCacheSwitch ? useMemoryCacheSwitch.checked : true,
     excludedDomains: excludedDomains ? excludedDomains.value : ''
   });
   

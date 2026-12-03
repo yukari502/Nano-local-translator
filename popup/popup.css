@@ -55,6 +55,21 @@ body {
   margin-bottom: 2px;
 }
 
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
 h2 {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
   font-size: 17px;
@@ -326,6 +341,94 @@ input[type="text"]:focus, input[type="password"]:focus {
   outline: none;
   border-color: #1a73e8;
   box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+}
+
+.field-row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.field-row > label {
+  margin: 0;
+}
+
+.shortcut-edit-btn {
+  padding: 5px 12px;
+  font-size: 12px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.settings-textarea {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  background-color: #ffffff;
+  color: #1a1a1a;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  resize: vertical;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.settings-textarea:focus {
+  outline: none;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+}
+
+.settings-number {
+  width: 48px;
+  padding: 3px 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #1a1a1a;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.settings-number:focus {
+  outline: none;
+  border-color: #1a73e8;
+  box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+}
+
+.settings-color {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.settings-details {
+  font-size: 11px;
+  color: #666;
+}
+
+.sub-hint-box {
+  font-size: 11px;
+  color: #666666;
+  margin-top: 2px;
+  padding: 7px 10px;
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+
+.sub-hint-box code {
+  font-size: 10.5px;
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 4px;
+  border-radius: 4px;
 }
 
 /* ── Engine Picker Styles ── */
@@ -632,6 +735,22 @@ input[type="range"]::-moz-range-thumb:hover {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none;
+}
+
+.manual-translate-btn {
+  width: 100%;
+  gap: 6px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1a73e8;
+  border-color: rgba(26, 115, 232, 0.35);
+  background-color: rgba(26, 115, 232, 0.06);
+}
+
+.manual-translate-btn:hover:not(:disabled) {
+  background-color: rgba(26, 115, 232, 0.12);
+  border-color: #1a73e8;
 }
 
 /* ── Status Bar / Notifications ── */
@@ -1078,6 +1197,18 @@ input[type="range"]::-moz-range-thumb:hover {
     color: #727278;
   }
 
+  .manual-translate-btn {
+    color: #8ab4f8;
+    border-color: rgba(138, 180, 248, 0.35);
+    background-color: rgba(138, 180, 248, 0.1);
+  }
+
+  .manual-translate-btn:hover:not(:disabled) {
+    background-color: rgba(138, 180, 248, 0.18);
+    border-color: #8ab4f8;
+    color: #aecbfa;
+  }
+
   .status-bar {
     background-color: #3a3a3c;
   }
@@ -1188,6 +1319,36 @@ input[type="range"]::-moz-range-thumb:hover {
   input[type="text"]:focus, input[type="password"]:focus {
     border-color: #8ab4f8;
     box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.25);
+  }
+
+  .settings-textarea, .settings-number {
+    background-color: #202124;
+    border-color: #5f6368;
+    color: #e8eaed;
+  }
+
+  .settings-textarea:focus, .settings-number:focus {
+    border-color: #8ab4f8;
+    box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.25);
+  }
+
+  .settings-color {
+    border-color: #5f6368;
+  }
+
+  .settings-details {
+    color: #bdc1c6;
+  }
+
+  .sub-hint-box {
+    background: #202124;
+    border-color: #5f6368;
+    color: #bdc1c6;
+  }
+
+  .sub-hint-box code {
+    background: rgba(255, 255, 255, 0.1);
+    color: #e8eaed;
   }
 
   .engine-card {
