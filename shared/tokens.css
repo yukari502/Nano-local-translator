@@ -1,0 +1,47 @@
+/* Shared design tokens for extension pages (popup, manual) and injected content UI.
+ * Namespaced with --nt-* to avoid colliding with host webpage CSS variables.
+ * Do NOT set color-scheme on :root here so third-party host pages are unaffected.
+ */
+
+:root,
+[data-ai-translator-ui],
+#ai-web-translator-tooltip,
+#ai-web-translator-bubble,
+#ai-manual-translator-window,
+#ai-reader-capsule,
+.ai-ocr-popup {
+  --nt-bg-page: light-dark(#eceae4, #111110);
+  --nt-bg-surface: light-dark(#faf9f6, #1b1b19);
+  --nt-bg-surface-glass: light-dark(rgba(250, 249, 246, 0.94), rgba(27, 27, 25, 0.92));
+  --nt-bg-subtle: light-dark(#e2dfd7, #242421);
+  --nt-bg-hover: light-dark(rgba(21, 21, 19, 0.06), rgba(242, 241, 236, 0.08));
+  --nt-bg-active: light-dark(rgba(21, 21, 19, 0.11), rgba(242, 241, 236, 0.14));
+
+  --nt-text-primary: light-dark(#151513, #f2f1ec);
+  --nt-text-secondary: light-dark(#3f3e3a, #c7c5bc);
+  --nt-text-muted: light-dark(#62605a, #94928a);
+
+  --nt-border-color: light-dark(#ccc9bf, #33332f);
+  --nt-border-strong: light-dark(#a4a095, #4d4d47);
+
+  --nt-accent: light-dark(#1a73e8, #8ab4f8);
+  --nt-accent-hover: light-dark(#1557b0, #aecbfa);
+  --nt-accent-contrast: light-dark(#ffffff, #0b192e);
+  --nt-accent-tint: light-dark(rgba(26, 115, 232, 0.08), rgba(138, 180, 248, 0.14));
+  --nt-accent-tint-hover: light-dark(rgba(26, 115, 232, 0.14), rgba(138, 180, 248, 0.22));
+  --nt-accent-ring: light-dark(rgba(26, 115, 232, 0.2), rgba(138, 180, 248, 0.3));
+
+  --nt-success-text: light-dark(#0d5c2b, #7ee2a3);
+  --nt-success-bg: light-dark(#dfefe5, rgba(13, 92, 43, 0.26));
+  --nt-danger-text: light-dark(#a61b17, #ff827a);
+  --nt-danger-bg: light-dark(#f8e1df, rgba(166, 27, 23, 0.26));
+
+  --nt-switch-track: light-dark(#b0ada3, #42423d);
+  --nt-switch-active: light-dark(#1a73e8, #8ab4f8);
+  --nt-scrollbar-track: light-dark(#e2dfd7, #111110);
+  --nt-scrollbar-thumb: light-dark(#7c7a72, #5e5d56);
+
+  --nt-radius-sm: 6px;
+  --nt-radius-md: 10px;
+  --nt-radius-lg: 12px;
+}

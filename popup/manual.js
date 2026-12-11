@@ -155,7 +155,7 @@ async function runTranslate() {
   const text = inputEl.value.trim();
   if (!text) {
     translateSeq++;
-    resultBox.style.display = 'none';
+    resultBox.hidden = true;
     resultTextEl.textContent = '';
     return;
   }
@@ -163,9 +163,9 @@ async function runTranslate() {
   const d = getLabels();
   translateBtn.disabled = true;
   translateBtn.textContent = d.translating;
-  resultBox.style.display = 'flex';
+  resultBox.hidden = false;
   resultTextEl.textContent = d.translating;
-  speakResBtn.style.display = 'none';
+  speakResBtn.hidden = true;
 
   try {
     const resp = await chrome.runtime.sendMessage({
@@ -177,7 +177,7 @@ async function runTranslate() {
     if (seq !== translateSeq) return;
     if (resp && resp.translations && resp.translations[text] !== undefined && !resp.error) {
       resultTextEl.textContent = resp.translations[text];
-      speakResBtn.style.display = 'inline-flex';
+      speakResBtn.hidden = false;
     } else {
       resultTextEl.textContent = (resp && resp.error) ? resp.error : d.failed;
     }
@@ -213,22 +213,26 @@ clearBtn.addEventListener('click', () => {
   clearTimeout(debounceTimer);
   translateSeq++;
   inputEl.value = '';
-  resultBox.style.display = 'none';
+  resultBox.hidden = true;
   resultTextEl.textContent = '';
   inputEl.focus();
 });
 
-speakOrigBtn.addEventListener('click', () => {
+speakOrigBtn.addEventListener('click', async () => {
   const text = inputEl.value.trim();
   if (!text) return;
   const lang = sourceSelect.value === 'auto' ? 'en' : sourceSelect.value;
-  chrome.runtime.sendMessage({ type: 'speak', text, lang }).catch(() => {});
+  try {
+    await chrome.runtime.sendMessage({ type: 'speak', text, lang });
+  } catch {}
 });
 
-speakResBtn.addEventListener('click', () => {
+speakResBtn.addEventListener('click', async () => {
   const text = resultTextEl.textContent.trim();
   if (!text) return;
-  chrome.runtime.sendMessage({ type: 'speak', text, lang: targetSelect.value || 'zh' }).catch(() => {});
+  try {
+    await chrome.runtime.sendMessage({ type: 'speak', text, lang: targetSelect.value || 'zh' });
+  } catch {}
 });
 
 copyBtn.addEventListener('click', async () => {
@@ -253,7 +257,7 @@ inputEl.addEventListener('input', () => {
   clearTimeout(debounceTimer);
   if (!inputEl.value.trim()) {
     translateSeq++;
-    resultBox.style.display = 'none';
+    resultBox.hidden = true;
     resultTextEl.textContent = '';
     return;
   }
@@ -261,6 +265,7 @@ inputEl.addEventListener('input', () => {
 });
 
 inputEl.addEventListener('keydown', (e) => {
+  if (e.isComposing) return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
     clearTimeout(debounceTimer);

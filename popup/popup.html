@@ -536,48 +536,58 @@
     </main>
 
     <!-- Welcome Modal -->
-    <dialog id="welcomeModal" class="modal-dialog" aria-labelledby="welcomeModalTitle">
+    <dialog id="welcomeModal" class="modal-dialog" closedby="any" aria-labelledby="welcomeModalTitle">
       <div class="modal-content">
-        <h1 id="welcomeModalTitle" class="modal-title" data-i18n="welcomeTitle">Welcome!</h1>
-        <div class="modal-body">
-          <p data-i18n="welcomeP1">This is an open-source, fast translator based on Chrome Built-in AI.</p>
-          <p data-i18n="welcomeP2">All translations are processed locally on your device for complete privacy.</p>
-          <p>
-            <strong class="text-danger" data-i18n="welcomeImportant">Important:</strong>
+        <header class="modal-header">
+          <h1 id="welcomeModalTitle" class="modal-title" data-i18n="welcomeTitle">Welcome!</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close">✕</button>
+          </form>
+        </header>
+        <ul class="modal-points">
+          <li class="modal-point" data-i18n="welcomeP1">This is an open-source, fast translator based on Chrome Built-in AI.</li>
+          <li class="modal-point" data-i18n="welcomeP2">All translations are processed locally on your device for complete privacy.</li>
+          <li class="modal-point modal-point-warn">
+            <strong class="text-emphasis" data-i18n="welcomeImportant">Important:</strong>
             <span data-i18n="welcomeP3">First-time use requires downloading translation packs. The first translation may be slightly slow.</span>
-          </p>
-        </div>
+          </li>
+        </ul>
         <div class="modal-actions">
+          <button id="welcomeClose" type="button" class="btn-secondary" autofocus data-i18n="welcomeClose">Close</button>
           <button id="welcomeNeverShow" type="button" class="btn-primary" data-i18n="welcomeNeverShow">Close &amp; Never Show Again</button>
-          <button id="welcomeClose" type="button" class="btn-secondary" data-i18n="welcomeClose">Close</button>
         </div>
       </div>
     </dialog>
 
     <!-- Custom Model Privacy Warning Modal -->
     <dialog id="customWarningModal" class="modal-dialog" aria-labelledby="warningModalTitle">
-      <div class="modal-content modal-content-wide">
-        <h1 id="warningModalTitle" class="modal-title">
-          <span aria-hidden="true">🔒</span>
-          <span data-i18n="warningModalTitle">Privacy &amp; Provider Notice</span>
-        </h1>
-        <div class="modal-body modal-body-compact">
-          <p>
-            <strong class="text-success" data-i18n="warningLocalTag">Local Models (Recommended):</strong>
+      <div class="modal-content">
+        <header class="modal-header">
+          <h1 id="warningModalTitle" class="modal-title">
+            <svg class="modal-title-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span data-i18n="warningModalTitle">Privacy &amp; Provider Notice</span>
+          </h1>
+        </header>
+        <ul class="modal-points">
+          <li class="modal-point modal-point-safe">
+            <strong class="text-accent" data-i18n="warningLocalTag">Local Models (Recommended):</strong>
             <span data-i18n="warningLocalP">Using local models (Ollama, LM Studio) processes all translations on your device with 100% privacy.</span>
-          </p>
-          <p>
-            <strong class="text-danger" data-i18n="warningCloudTag">External Providers:</strong>
+          </li>
+          <li class="modal-point modal-point-warn">
+            <strong class="text-emphasis" data-i18n="warningCloudTag">External Providers:</strong>
             <span data-i18n="warningCloudP">If using third-party cloud endpoints, translated page text is sent to their servers. Ensure you trust the provider.</span>
-          </p>
-          <div class="modal-checkbox-row">
-            <input type="checkbox" id="warningNeverShow">
-            <label for="warningNeverShow" data-i18n="warningNeverShow">Do not show again</label>
-          </div>
+          </li>
+        </ul>
+        <div class="modal-checkbox-row">
+          <input type="checkbox" id="warningNeverShow">
+          <label for="warningNeverShow" data-i18n="warningNeverShow">Do not show again</label>
         </div>
         <div class="modal-actions">
-          <button id="warningCancelBtn" type="button" class="btn-secondary btn-compact" data-i18n="warningCancel">Cancel</button>
-          <button id="warningConfirmBtn" type="button" class="btn-primary btn-compact" data-i18n="warningConfirm">Enable</button>
+          <button id="warningCancelBtn" type="button" class="btn-secondary" autofocus data-i18n="warningCancel">Cancel</button>
+          <button id="warningConfirmBtn" type="button" class="btn-primary" data-i18n="warningConfirm">Enable</button>
         </div>
       </div>
     </dialog>

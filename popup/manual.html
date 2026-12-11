@@ -2,159 +2,62 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <title>Nano local translator</title>
-  <link rel="stylesheet" href="popup.css" />
-  <style>
-    html, body {
-      width: 100%;
-      min-width: 100%;
-      max-width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 14px;
-      box-sizing: border-box;
-    }
-    .manual-container {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      height: 100%;
-    }
-    .manual-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    }
-    .manual-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #666;
-    }
-    .manual-close-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(0, 0, 0, 0.06);
-      color: #666;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .manual-close-btn:hover {
-      background: #ef4444;
-      color: #fff;
-    }
-    body.is-mac .manual-close-btn {
-      order: -1;
-      background: rgba(255, 95, 87, 0.16);
-      color: #d93025;
-    }
-    body.is-mac .manual-close-btn:hover {
-      background: #ff5f57;
-      color: #fff;
-    }
-    body.is-mac .manual-title {
-      flex: 1;
-    }
-    .manual-textarea {
-      width: 100%;
-      min-height: 110px;
-      resize: vertical;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      font-family: inherit;
-      font-size: 13.5px;
-      line-height: 1.45;
-      box-sizing: border-box;
-      outline: none;
-    }
-    .manual-textarea:focus {
-      border-color: #1a73e8;
-      box-shadow: 0 0 0 2px rgba(26, 115, 232, 0.16);
-    }
-    .manual-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .manual-tools {
-      display: flex;
-      gap: 6px;
-    }
-    .manual-result-box {
-      border-top: 1px dashed rgba(0, 0, 0, 0.15);
-      padding-top: 10px;
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-      min-height: 0;
-    }
-    .manual-result-text {
-      font-size: 14.5px;
-      font-weight: 500;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-y: auto;
-      flex: 1;
-    }
-    @media (prefers-color-scheme: dark) {
-      .manual-header { border-bottom-color: rgba(255, 255, 255, 0.12); }
-      .manual-title { color: #9aa0a6; }
-      .manual-close-btn { background: rgba(255, 255, 255, 0.1); color: #bdc1c6; }
-      body.is-mac .manual-close-btn { background: rgba(255, 95, 87, 0.25); color: #ff8a80; }
-      .manual-textarea { background: #303134; border-color: #5f6368; color: #e8eaed; }
-      .manual-result-box { border-top-color: rgba(255, 255, 255, 0.15); }
-      .manual-result-text { color: #f1f3f4; }
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Text Input Translator | Nano local translator</title>
+  <link rel="stylesheet" href="popup.css">
 </head>
 
-<body>
+<body class="manual-page">
   <div class="manual-container">
-    <div class="manual-header">
-      <div class="manual-title">Nano local translator ✧</div>
-      <button type="button" class="manual-close-btn" id="manualCloseBtn" title="Close">✕</button>
-    </div>
+    <header class="manual-header">
+      <div class="header-brand">
+        <img src="../img/icon-32.png" alt="" class="header-logo" width="22" height="22">
+        <h1 class="app-title">Text Input Translator</h1>
+      </div>
+      <button type="button" class="icon-btn manual-close-btn" id="manualCloseBtn" aria-label="Close">✕</button>
+    </header>
 
-    <div class="row" style="align-items: center;">
+    <main class="manual-main">
+      <section class="section" aria-label="Language selection">
+        <div class="row lang-row">
+          <div class="field">
+            <label for="manualSourceLang" class="visually-hidden">Source Language</label>
+            <select id="manualSourceLang"></select>
+          </div>
+          <button type="button" id="manualSwapBtn" class="icon-btn swap-btn" aria-label="Swap languages">⇄</button>
+          <div class="field">
+            <label for="manualTargetLang" class="visually-hidden">Target Language</label>
+            <select id="manualTargetLang"></select>
+          </div>
+        </div>
+      </section>
+
       <div class="field">
-        <select id="manualSourceLang"></select>
+        <label for="manualInput" class="visually-hidden">Text to translate</label>
+        <textarea id="manualInput" class="settings-textarea manual-textarea" rows="4" autofocus></textarea>
       </div>
-      <button type="button" id="manualSwapBtn" class="icon-btn swap-btn" title="Swap">⇄</button>
-      <div class="field">
-        <select id="manualTargetLang"></select>
-      </div>
-    </div>
 
-    <textarea id="manualInput" class="manual-textarea" rows="4" autofocus></textarea>
-
-    <div class="manual-actions">
-      <div class="manual-tools">
-        <button type="button" id="manualSpeakOrigBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 12px;">🔊</button>
-        <button type="button" id="manualClearBtn" class="btn-secondary" style="padding: 5px 10px; font-size: 12px;">Clear</button>
+      <div class="manual-actions">
+        <div class="manual-tools">
+          <button type="button" id="manualSpeakOrigBtn" class="btn-secondary btn-compact" aria-label="Speak source text">🔊</button>
+          <button type="button" id="manualClearBtn" class="btn-secondary btn-compact">Clear</button>
+        </div>
+        <button type="button" id="manualTranslateBtn" class="btn-primary manual-translate-submit">Translate</button>
       </div>
-      <button type="button" id="manualTranslateBtn" class="btn-primary" style="flex: 0 0 auto; padding: 6px 16px;">Translate</button>
-    </div>
 
-    <div id="manualResultBox" class="manual-result-box">
-      <div style="display: flex; justify-content: flex-start; gap: 6px;">
-        <button type="button" id="manualSpeakResBtn" class="btn-secondary" style="padding: 4px 10px; font-size: 12px;">🔊</button>
-        <button type="button" id="manualCopyBtn" class="btn-secondary" style="padding: 4px 10px; font-size: 12px;">Copy</button>
-      </div>
-      <div id="manualResultText" class="manual-result-text"></div>
-    </div>
+      <section id="manualResultBox" class="section manual-result-box" aria-live="polite" hidden>
+        <div class="manual-result-toolbar">
+          <span class="section-heading">Translation</span>
+          <div class="manual-result-actions">
+            <button type="button" id="manualSpeakResBtn" class="btn-secondary btn-compact manual-speak-res" aria-label="Speak translation" hidden>🔊</button>
+            <button type="button" id="manualCopyBtn" class="btn-secondary btn-compact">Copy</button>
+          </div>
+        </div>
+        <div id="manualResultText" class="manual-result-text"></div>
+      </section>
+    </main>
   </div>
   <script src="manual.js"></script>
 </body>
