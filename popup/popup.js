@@ -514,8 +514,7 @@ async function populateTtsVoices() {
         resolve();
         return;
       }
-      ttsVoiceSelect.innerHTML = '';
-      ttsVoiceSelect.appendChild(new Option('System Default', ''));
+      ttsVoiceSelect.replaceChildren(new Option('System Default', ''));
       
       voices.sort((a, b) => {
         const langA = a.lang || '';
@@ -549,32 +548,14 @@ async function init() {
   currentTabId = tabs[0].id;
 
   $('btnSettings').addEventListener('click', () => {
-    const isSettings = document.getElementById('settingsTab').style.display !== 'none';
+    const isSettings = !document.getElementById('settingsTab').hidden;
     switchTab(isSettings ? 'translate' : 'settings');
   });
 
-  document.querySelectorAll('.section-label').forEach(label => {
-    label.addEventListener('click', () => {
-      const section = label.closest('.section');
-      if (section) {
-        const content = section.querySelector('.section-content');
-        if (content) {
-          if (section.classList.contains('collapsed')) {
-            section.classList.remove('collapsed');
-            content.style.overflow = 'hidden';
-            setTimeout(() => {
-              if (!section.classList.contains('collapsed')) {
-                content.style.overflow = 'visible';
-              }
-            }, 300);
-          } else {
-            content.style.overflow = 'hidden';
-            section.classList.add('collapsed');
-          }
-        }
-      }
-    });
-  });
+  const settingsHeaderBackBtn = $('settingsHeaderBackBtn');
+  if (settingsHeaderBackBtn) {
+    settingsHeaderBackBtn.addEventListener('click', () => switchTab('translate'));
+  }
 
   await checkTranslatorApi();
   const saved = await chrome.storage.local.get([
@@ -615,10 +596,10 @@ async function init() {
   const engine = saved.translationEngine || 'chrome';
   if (engine === 'custom') {
     if (engineRadioCustom) engineRadioCustom.checked = true;
-    if (customEnginePanel) customEnginePanel.style.display = 'flex';
+    if (customEnginePanel) customEnginePanel.hidden = false;
   } else {
     if (engineRadioChrome) engineRadioChrome.checked = true;
-    if (customEnginePanel) customEnginePanel.style.display = 'none';
+    if (customEnginePanel) customEnginePanel.hidden = true;
   }
   if (customApiUrl && saved.customApiUrl !== undefined) customApiUrl.value = saved.customApiUrl;
   if (customModel && saved.customModel !== undefined) customModel.value = saved.customModel;
@@ -658,11 +639,8 @@ async function init() {
     if (ocrOpacityVal) ocrOpacityVal.textContent = saved.ocrOpacity;
   }
   
-  // Call the sorting once on load (no animation)
-  setTimeout(() => sortFeatures(false), 50);
-  
   ytSubColorMode.value = saved.ytSubColorMode || 'inherit';
-  ytSubColorField.style.display = ytSubColorMode.value === 'inherit' ? 'none' : 'flex';
+  ytSubColorField.hidden = ytSubColorMode.value === 'inherit';
   if (saved.ytSubColor) ytSubColor.value = saved.ytSubColor;
   if (saved.ytSubOpacity) {
     ytSubOpacity.value = saved.ytSubOpacity;
@@ -730,8 +708,27 @@ async function init() {
   targetLang.addEventListener('change', saveSettings);
 
   // Settings
-  saveSettingsBtn.addEventListener('click', onSaveSettings);
+  const settingsForm = $('settingsForm');
+  if (settingsForm) {
+    settingsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await onSaveSettings();
+    });
+  } else {
+    saveSettingsBtn.addEventListener('click', onSaveSettings);
+  }
   backBtn.addEventListener('click', () => switchTab('translate'));
+
+  const toggleApiKeyBtn = $('toggleApiKeyBtn');
+  if (toggleApiKeyBtn && customApiKey) {
+    toggleApiKeyBtn.addEventListener('click', () => {
+      const reveal = customApiKey.type === 'password';
+      customApiKey.type = reveal ? 'text' : 'password';
+      toggleApiKeyBtn.setAttribute('aria-pressed', String(reveal));
+      toggleApiKeyBtn.setAttribute('aria-label', reveal ? 'Hide API key' : 'Show API key');
+      toggleApiKeyBtn.textContent = reveal ? '🙈' : '👁';
+    });
+  }
 
   ttsRate.addEventListener('input', () => { ttsRateVal.textContent = ttsRate.value; });
   ttsPitch.addEventListener('input', () => { ttsPitchVal.textContent = ttsPitch.value; });
@@ -755,7 +752,6 @@ async function init() {
   s2tTranslateSwitch.addEventListener('change', async (e) => {
     const val = e.target.checked ? 'on' : 'off';
     await chrome.storage.local.set({ s2tTranslate: val });
-    setTimeout(() => sortFeatures(true), 500);
   });
 
   if (swapLangBtn) {
@@ -802,20 +798,17 @@ async function init() {
   hoverTranslateSwitch.addEventListener('change', async (e) => {
     const val = e.target.checked ? 'on' : 'off';
     await chrome.storage.local.set({ hoverTranslate: val });
-    setTimeout(() => sortFeatures(true), 500);
   });
 
   youtubeDualSubsSwitch.addEventListener('change', async (e) => {
     const val = e.target.checked ? 'on' : 'off';
     await chrome.storage.local.set({ youtubeDualSubs: val });
-    setTimeout(() => sortFeatures(true), 500);
   });
   
   if (ocrTranslateSwitch) {
     ocrTranslateSwitch.addEventListener('change', async (e) => {
       const val = e.target.checked ? 'on' : 'off';
       await chrome.storage.local.set({ ocrTranslate: val });
-      setTimeout(() => sortFeatures(true), 500);
     });
   }
 
@@ -868,7 +861,7 @@ async function init() {
 
 
   ytSubColorMode.addEventListener('change', async (e) => {
-    ytSubColorField.style.display = e.target.value === 'inherit' ? 'none' : 'flex';
+    ytSubColorField.hidden = e.target.value === 'inherit';
     await chrome.storage.local.set({ ytSubColorMode: e.target.value });
   });
 
@@ -909,7 +902,7 @@ async function init() {
   if (engineRadioChrome) {
     engineRadioChrome.addEventListener('change', async () => {
       if (engineRadioChrome.checked) {
-        if (customEnginePanel) customEnginePanel.style.display = 'none';
+        if (customEnginePanel) customEnginePanel.hidden = true;
         await chrome.storage.local.set({ translationEngine: 'chrome' });
         await checkTranslatorApi();
       }
@@ -921,9 +914,9 @@ async function init() {
       if (engineRadioCustom.checked) {
         const warnData = await chrome.storage.local.get(['hideCustomModelWarning']);
         if (!warnData.hideCustomModelWarning && customWarningModal) {
-          customWarningModal.style.display = 'flex';
+          customWarningModal.showModal();
         } else {
-          if (customEnginePanel) customEnginePanel.style.display = 'flex';
+          if (customEnginePanel) customEnginePanel.hidden = false;
           await chrome.storage.local.set({ translationEngine: 'custom' });
           await checkTranslatorApi();
         }
@@ -931,23 +924,31 @@ async function init() {
     });
   }
 
+  const revertToChromeEngine = () => {
+    if (engineRadioChrome) engineRadioChrome.checked = true;
+    if (customEnginePanel) customEnginePanel.hidden = true;
+  };
+
+  if (customWarningModal) {
+    customWarningModal.addEventListener('cancel', revertToChromeEngine);
+  }
+
   // Warning modal buttons
   if (warningCancelBtn) {
     warningCancelBtn.addEventListener('click', () => {
-      if (customWarningModal) customWarningModal.style.display = 'none';
-      if (engineRadioChrome) engineRadioChrome.checked = true;
-      if (customEnginePanel) customEnginePanel.style.display = 'none';
+      if (customWarningModal?.open) customWarningModal.close();
+      revertToChromeEngine();
     });
   }
 
   if (warningConfirmBtn) {
     warningConfirmBtn.addEventListener('click', async () => {
-      if (customWarningModal) customWarningModal.style.display = 'none';
+      if (customWarningModal?.open) customWarningModal.close();
       if (warningNeverShow && warningNeverShow.checked) {
         await chrome.storage.local.set({ hideCustomModelWarning: true });
       }
       if (engineRadioCustom) engineRadioCustom.checked = true;
-      if (customEnginePanel) customEnginePanel.style.display = 'flex';
+      if (customEnginePanel) customEnginePanel.hidden = false;
       await chrome.storage.local.set({ translationEngine: 'custom' });
       await checkTranslatorApi();
     });
@@ -958,7 +959,7 @@ async function init() {
     testCustomBtn.addEventListener('click', async () => {
       testCustomBtn.disabled = true;
       testStatusMsg.textContent = 'Testing connection...';
-      testStatusMsg.style.color = '#1a73e8';
+      testStatusMsg.style.color = 'var(--accent)';
 
       try {
         const resp = await chrome.runtime.sendMessage({
@@ -969,14 +970,14 @@ async function init() {
         });
         if (resp && resp.ok) {
           testStatusMsg.textContent = `✓ OK (${resp.latency}ms): "${resp.translation ? resp.translation.slice(0, 30) : ''}"`;
-          testStatusMsg.style.color = '#0d652d';
+          testStatusMsg.style.color = 'var(--success-text)';
         } else {
           testStatusMsg.textContent = `✗ Failed: ${resp ? resp.error : 'Unknown'}`;
-          testStatusMsg.style.color = '#c5221f';
+          testStatusMsg.style.color = 'var(--danger-text)';
         }
       } catch (err) {
         testStatusMsg.textContent = `✗ Error: ${err.message}`;
-        testStatusMsg.style.color = '#c5221f';
+        testStatusMsg.style.color = 'var(--danger-text)';
       } finally {
         testCustomBtn.disabled = false;
       }
@@ -987,57 +988,16 @@ async function init() {
   if (!saved.hideWelcome) {
     const welcomeModal = $('welcomeModal');
     if (welcomeModal) {
-      welcomeModal.style.display = 'flex';
+      welcomeModal.showModal();
       $('welcomeClose').addEventListener('click', () => {
-        welcomeModal.style.display = 'none';
+        welcomeModal.close();
       });
       $('welcomeNeverShow').addEventListener('click', () => {
-        welcomeModal.style.display = 'none';
+        welcomeModal.close();
         chrome.storage.local.set({ hideWelcome: true });
       });
     }
   }
-}
-
-function sortFeatures(animate = true) {
-  const container = document.querySelector('.s2t-container');
-  if (!container) return;
-  const items = Array.from(container.querySelectorAll('.feature-item'));
-  
-  const originalOrder = new Map(items.map((item, i) => [item, i]));
-
-  items.sort((a, b) => {
-    const aChecked = a.querySelector('input[type="checkbox"]').checked;
-    const bChecked = b.querySelector('input[type="checkbox"]').checked;
-    if (aChecked === bChecked) {
-      return originalOrder.get(a) - originalOrder.get(b);
-    }
-    return aChecked ? -1 : 1;
-  });
-
-  if (!animate) {
-    items.forEach(item => container.appendChild(item));
-    return;
-  }
-  
-  const firstRects = items.map(item => item.getBoundingClientRect());
-  items.forEach(item => container.appendChild(item));
-  const lastRects = items.map(item => item.getBoundingClientRect());
-  
-  items.forEach((item, i) => {
-    const dy = firstRects[i].top - lastRects[i].top;
-    if (dy !== 0) {
-      item.style.transition = 'none';
-      item.style.transform = `translateY(${dy}px)`;
-    }
-  });
-
-  requestAnimationFrame(() => {
-    items.forEach(item => {
-      item.style.transition = 'transform 0.5s ease-in-out';
-      item.style.transform = '';
-    });
-  });
 }
 
 function updateEnableState() {
@@ -1101,10 +1061,10 @@ async function onSaveSettings() {
   
   settingsStatusMsg.textContent = 'Settings saved!';
   settingsStatusMsg.className = 'status-msg success';
-  settingsStatusMsg.style.display = 'block';
+  settingsStatusMsg.hidden = false;
   
   setTimeout(() => {
-    settingsStatusMsg.style.display = 'none';
+    settingsStatusMsg.hidden = true;
     saveSettingsBtn.disabled = false;
   }, 1500);
 
@@ -1114,8 +1074,15 @@ async function onSaveSettings() {
 // ── Tab switching ─────────────────────────────────────
 
 function switchTab(tab) {
-  document.getElementById('translateTab').style.display = tab === 'translate' ? '' : 'none';
-  document.getElementById('settingsTab').style.display = tab === 'settings' ? '' : 'none';
+  const isSettings = tab === 'settings';
+  document.getElementById('translateTab').hidden = isSettings;
+  document.getElementById('settingsTab').hidden = !isSettings;
+  $('btnSettings')?.setAttribute('aria-expanded', String(isSettings));
+  if (isSettings) {
+    $('settingsHeaderBackBtn')?.focus();
+  } else {
+    $('btnSettings')?.focus();
+  }
 }
 
 // ── Translator API check ──────────────────────────────
@@ -1187,6 +1154,8 @@ function setMode(mode) {
   currentMode = mode;
   modeTranslate.classList.toggle('active', mode === 'translate-only');
   modeBilingual.classList.toggle('active', mode === 'bilingual');
+  modeTranslate.setAttribute('aria-pressed', String(mode === 'translate-only'));
+  modeBilingual.setAttribute('aria-pressed', String(mode === 'bilingual'));
   saveSettings();
   if (!restoreBtn.disabled) {
     onTranslate();
@@ -1241,14 +1210,14 @@ chrome.runtime.onMessage.addListener((msg) => {
   }
   if (msg && msg.type === 'model_download_progress') {
     if (modelDownloadContainer && modelProgressBar && modelDownloadText) {
-      modelDownloadContainer.style.display = 'block';
-      modelProgressBar.style.width = `${msg.percent || 0}%`;
+      modelDownloadContainer.hidden = false;
+      modelProgressBar.value = msg.percent || 0;
       const loadedMB = ((msg.loaded || 0) / (1024 * 1024)).toFixed(1);
       const totalMB = ((msg.total || 0) / (1024 * 1024)).toFixed(1);
       modelDownloadText.textContent = `${getI18nText('modelDownloading', 'Downloading Model')}... ${msg.percent}% (${loadedMB}MB / ${totalMB}MB)`;
       if (msg.percent >= 100) {
         setTimeout(() => {
-          modelDownloadContainer.style.display = 'none';
+          modelDownloadContainer.hidden = true;
         }, 2000);
       }
     }
@@ -1324,11 +1293,11 @@ async function refreshStatus() {
 function showStatus(msg, type) {
   statusMsg.textContent = msg;
   statusMsg.className = 'status-msg ' + type;
-  statusMsg.style.display = 'block';
+  statusMsg.hidden = false;
 }
 
 function hideStatus() {
-  statusMsg.style.display = 'none';
+  statusMsg.hidden = true;
 }
 
 // ── Start ─────────────────────────────────────────────
