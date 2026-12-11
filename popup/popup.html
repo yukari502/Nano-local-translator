@@ -151,6 +151,29 @@
                 </label>
               </div>
             </div>
+
+            <div class="feature-item" id="item-quickLookup" hidden>
+              <div class="feature-row">
+                <div class="feature-label-group">
+                  <label class="feature-name" for="quickLookupSwitch" data-i18n="quickLookupFeature">Quick Lookup (Alt+Q)</label>
+                  <button
+                    type="button"
+                    class="info-btn"
+                    popovertarget="quickLookupInfoPopover"
+                    aria-label="Quick Lookup details"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  </button>
+                  <div id="quickLookupInfoPopover" popover="auto" class="info-popover" data-i18n="quickLookupInfo">
+                    Select text & press Alt+Q for instant word definition, pronunciation, or paragraph breakdown.
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="quickLookupSwitch" checked>
+                  <span class="slider round" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -400,6 +423,146 @@
             </div>
           </details>
 
+          <!-- ── Section: Quick Lookup (Gemini Nano / LLM) ── -->
+          <details class="section" id="quickLookupSettingsSection">
+            <summary class="section-label" data-i18n="quickLookupSettingsTitle">Quick Lookup (Alt+Q)</summary>
+            <div class="section-content">
+              <div class="field field-row">
+                <div class="field-label-with-info">
+                  <label for="quickLookupFeatureEnabledSwitch" data-i18n="quickLookupEnableLabel">Enable Quick Lookup</label>
+                  <button
+                    type="button"
+                    class="info-btn"
+                    popovertarget="quickLookupEnablePopover"
+                    aria-label="Quick Lookup feature details"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                  </button>
+                  <div id="quickLookupEnablePopover" popover="auto" class="info-popover" data-i18n="quickLookupEnableTooltip">
+                    Adds the Quick Lookup toggle to Optional Features and activates the Alt+Q lightweight window.
+                  </div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="quickLookupFeatureEnabledSwitch">
+                  <span class="slider round" aria-hidden="true"></span>
+                </label>
+              </div>
+
+              <div id="quickLookupSettingsBody" class="quick-lookup-settings-body">
+                <div class="field field-row">
+                  <span class="field-label" data-i18n="quickLookupShortcutLabel">Quick Lookup Shortcut</span>
+                  <button type="button" class="btn-secondary chrome-link shortcut-edit-btn" data-url="chrome://extensions/shortcuts" data-i18n="editQuickLookupShortcut">Edit (Alt+Q)</button>
+                </div>
+
+                <div class="field field-row">
+                  <div class="field-label-with-info">
+                    <label for="quickLookupClipboardSwitch" data-i18n="quickLookupClipboardLabel">Clipboard Fallback (PDF / External)</label>
+                    <button
+                      type="button"
+                      class="info-btn"
+                      popovertarget="clipboardFallbackPopover"
+                      aria-label="Clipboard fallback permission details"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                    </button>
+                    <div id="clipboardFallbackPopover" popover="auto" class="info-popover" data-i18n="quickLookupClipboardTooltip">
+                      Optional permission: reads clipboard only when no text is selected on the page (ideal for PDFs or external apps). Does not disable the extension on updates.
+                    </div>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="quickLookupClipboardSwitch">
+                    <span class="slider round" aria-hidden="true"></span>
+                  </label>
+                </div>
+
+                <div class="field">
+                  <span class="field-label" data-i18n="quickLookupEngineLabel">Quick Lookup Engine</span>
+                  <div class="engine-picker" role="radiogroup" aria-label="Quick Lookup Engine">
+                    <label class="engine-option" for="quickLookupEngineNano">
+                      <input type="radio" name="quickLookupEngine" value="nano" id="quickLookupEngineNano" checked>
+                      <span class="engine-card">
+                        <span class="engine-card-title">
+                          <span data-i18n="quickLookupEngineNanoTitle">Gemini Nano</span>
+                          <span class="engine-badge badge-green" data-i18n="badgeBuiltin">Default</span>
+                        </span>
+                        <span class="engine-card-desc" data-i18n="quickLookupEngineNanoDesc">Chrome Built-in Prompt API (100% local)</span>
+                      </span>
+                    </label>
+                    <label class="engine-option" for="quickLookupEngineCustom">
+                      <input type="radio" name="quickLookupEngine" value="custom" id="quickLookupEngineCustom">
+                      <span class="engine-card">
+                        <span class="engine-card-title">
+                          <span data-i18n="quickLookupEngineCustomTitle">Custom LLM</span>
+                          <span class="engine-badge badge-blue" data-i18n="badgeOpenAI">OpenAI Spec</span>
+                        </span>
+                        <span class="engine-card-desc" data-i18n="quickLookupEngineCustomDesc">Reuse Custom LLM endpoint &amp; model above</span>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="quickLookupCustomHint" class="sub-hint-box" hidden>
+                  <span aria-hidden="true">⚡</span>
+                  <span id="quickLookupCustomHintText">Using Custom LLM settings above.</span>
+                </div>
+
+                <!-- Gemini Nano Status, Download & Parameters -->
+                <div id="quickLookupNanoPanel" class="sub-card">
+                  <div class="nano-status-row">
+                    <span class="sub-card-title" data-i18n="nanoModelStatusTitle">Gemini Nano Status</span>
+                    <div class="nano-status-controls">
+                      <span id="nanoAvailabilityBadge" class="nano-status-badge">Checking...</span>
+                      <button id="refreshNanoStatusBtn" type="button" class="btn-secondary btn-compact" aria-label="Refresh Gemini Nano status" data-i18n="refreshBtn">Refresh</button>
+                    </div>
+                  </div>
+
+                  <div id="nanoDownloadActionRow" class="nano-download-actions">
+                    <button id="downloadNanoBtn" type="button" class="btn-secondary btn-full-compact" data-i18n="downloadNanoBtn">
+                      Download / Initialize Model
+                    </button>
+                    <div id="nanoInternalsHint" class="sub-hint" hidden>
+                      <span data-i18n="nanoUnavailableHint">Unavailable on this browser/device. Check</span>
+                      <button type="button" class="link-btn chrome-link" data-url="chrome://on-device-internals">chrome://on-device-internals</button>
+                    </div>
+                  </div>
+
+                  <div id="nanoDownloadContainer" class="download-container" hidden>
+                    <label for="nanoProgressBar" id="nanoDownloadText" class="download-text">Downloading Gemini Nano... 0%</label>
+                    <progress id="nanoProgressBar" class="download-progress" value="0" max="100"></progress>
+                  </div>
+
+                  <div class="field">
+                    <label for="quickLookupLength" data-i18n="quickLookupLengthLabel">Output Detail &amp; Length</label>
+                    <select id="quickLookupLength">
+                      <option value="concise" data-i18n="quickLookupLengthConcise">Concise (Short card, faster)</option>
+                      <option value="standard" selected data-i18n="quickLookupLengthStandard">Standard (Meaning, alternate senses, example)</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <div class="range-header">
+                      <label for="nanoTempSlider" data-i18n="nanoTempLabel">Temperature (Creativity)</label>
+                      <span class="val-badge" id="nanoTempVal">0.3</span>
+                    </div>
+                    <input type="range" id="nanoTempSlider" min="0" max="2" step="0.1" value="0.3">
+                  </div>
+
+                  <div class="field">
+                    <div class="range-header">
+                      <label for="nanoTopKSlider" data-i18n="nanoTopKLabel">Top-K (Diversity)</label>
+                      <span class="val-badge" id="nanoTopKVal">3</span>
+                    </div>
+                    <input type="range" id="nanoTopKSlider" min="1" max="128" step="1" value="3">
+                  </div>
+
+                  <div class="nano-param-footer">
+                    <button id="resetNanoParamsBtn" type="button" class="btn-secondary btn-compact" data-i18n="resetDefaultsBtn">Reset Defaults</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
           <!-- ── Section: Screenshot OCR Settings ── -->
           <details class="section">
             <summary class="section-label" data-i18n="ocrTranslateTitle">Screenshot OCR Settings</summary>
@@ -588,6 +751,32 @@
         <div class="modal-actions">
           <button id="warningCancelBtn" type="button" class="btn-secondary" autofocus data-i18n="warningCancel">Cancel</button>
           <button id="warningConfirmBtn" type="button" class="btn-primary" data-i18n="warningConfirm">Enable</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Gemini Nano Pre-download Confirmation Modal -->
+    <dialog id="nanoDownloadModal" class="modal-dialog" closedby="any" aria-labelledby="nanoDownloadModalTitle">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h1 id="nanoDownloadModalTitle" class="modal-title" data-i18n="nanoModalTitle">Download Gemini Nano Model</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close">✕</button>
+          </form>
+        </header>
+        <ul class="modal-points">
+          <li class="modal-point modal-point-warn">
+            <strong class="text-emphasis" data-i18n="nanoModalSizeTag">Estimated Size: ~1.5 GB – 2+ GB</strong>
+            <span data-i18n="nanoModalSizeDesc">Chrome manages a one-time local download of Gemini Nano (actual size varies by platform and compression).</span>
+          </li>
+          <li class="modal-point modal-point-safe">
+            <strong class="text-accent" data-i18n="nanoModalPrivacyTag">100% On-Device:</strong>
+            <span data-i18n="nanoModalPrivacyDesc">Once downloaded, quick word definitions and sentence breakdowns run locally without sending selected text to external servers.</span>
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button id="nanoCancelDownloadBtn" type="button" class="btn-secondary" autofocus data-i18n="warningCancel">Cancel</button>
+          <button id="nanoConfirmDownloadBtn" type="button" class="btn-primary" data-i18n="nanoModalConfirm">Download Now</button>
         </div>
       </div>
     </dialog>

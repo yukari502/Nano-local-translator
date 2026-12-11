@@ -87,4 +87,27 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     sendResponse({ ok: true });
     return true;
   }
+
+  if (request.action === "read_clipboard") {
+    (async () => {
+      try {
+        let text = '';
+        const target = document.getElementById('clipboardPasteTarget');
+        if (target) {
+          target.value = '';
+          target.focus();
+          document.execCommand('paste');
+          text = target.value || '';
+          target.value = '';
+        }
+        if (!text && navigator.clipboard && navigator.clipboard.readText) {
+          text = await navigator.clipboard.readText();
+        }
+        sendResponse({ ok: true, text: String(text || '').trim() });
+      } catch (err) {
+        sendResponse({ ok: false, text: '', error: err?.message || String(err) });
+      }
+    })();
+    return true;
+  }
 });

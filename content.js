@@ -1031,6 +1031,68 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     sendResponse({ ok: true });
     return true;
   }
+
+  if (request.action === 'get_selection_with_context') {
+    const sel = window.getSelection();
+    const text = sel ? sel.toString().trim() : '';
+    let contextSentence = '';
+    if (text && text.length <= 60 && sel.anchorNode) {
+      try {
+        const el = sel.anchorNode.nodeType === Node.TEXT_NODE
+          ? sel.anchorNode.parentElement
+          : sel.anchorNode;
+        const block = el && typeof el.closest === 'function'
+          ? el.closest('p, li, td, th, h1, h2, h3, h4, h5, h6, blockquote, article, section, div')
+          : el;
+        const rawBlock = ((block && (block.innerText || block.textContent)) || '').replace(/\s+/g, ' ').trim();
+        if (rawBlock && rawBlock.length <= 1500) {
+          const idx = rawBlock.indexOf(text);
+          if (idx !== -1) {
+            const leftSlice = rawBlock.slice(Math.max(0, idx - 140), idx);
+            const rightSlice = rawBlock.slice(idx + text.length, idx + text.length + 140);
+            const leftBoundary = Math.max(
+              leftSlice.lastIndexOf('. '),
+              leftSlice.lastIndexOf('! '),
+              leftSlice.lastIndexOf('? '),
+              leftSlice.lastIndexOf('。'),
+              leftSlice.lastIndexOf('！'),
+              leftSlice.lastIndexOf('？')
+            );
+            const prefix = leftBoundary >= 0 ? leftSlice.slice(leftBoundary + 1).trimStart() : leftSlice;
+            const rightMatch = rightSlice.search(/[.!?。！？]/);
+            const suffix = rightMatch >= 0 ? rightSlice.slice(0, rightMatch + 1) : rightSlice;
+            const candidate = (prefix + text + suffix).trim();
+            if (candidate.length > text.length + 4) {
+              contextSentence = candidate.slice(0, 260);
+            }
+          }
+        }
+      } catch (e) {}
+    }
+    let detectedPageLang = (document.documentElement && document.documentElement.lang) || '';
+    if (!detectedPageLang) {
+      try {
+        const ogLocale = document.querySelector('meta[property="og:locale"]')?.getAttribute('content') || '';
+        if (ogLocale) detectedPageLang = ogLocale;
+      } catch (e) {}
+    }
+    if (!detectedPageLang) {
+      try {
+        const sample = (contextSentence || (document.body && document.body.innerText) || '').slice(0, 600);
+        if (/[\u3040-\u309f\u30a0-\u30ff]/.test(sample)) {
+          detectedPageLang = 'ja';
+        } else if (/[\uac00-\ud7af]/.test(sample)) {
+          detectedPageLang = 'ko';
+        }
+      } catch (e) {}
+    }
+    sendResponse({
+      text,
+      contextSentence,
+      pageLang: detectedPageLang
+    });
+    return true;
+  }
 });
 
 // Notify popup that content script is ready

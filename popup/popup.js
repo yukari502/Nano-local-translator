@@ -71,7 +71,37 @@ const I18N = {
     warningCloudP: "If using third-party cloud endpoints, translated page text is sent to their servers. Ensure you trust the provider.",
     warningNeverShow: "Do not show again",
     warningConfirm: "I Understand & Enable",
-    warningCancel: "Cancel"
+    warningCancel: "Cancel",
+    quickLookupFeature: "Quick Lookup (Alt+Q)",
+    quickLookupInfo: "Select text and press Alt+Q for instant word definition, pronunciation, or paragraph breakdown.",
+    quickLookupSettingsTitle: "Quick Lookup (Alt+Q)",
+    quickLookupEnableLabel: "Enable Quick Lookup",
+    quickLookupEnableTooltip: "Adds the Quick Lookup toggle to Optional Features and activates the Alt+Q lightweight window.",
+    quickLookupShortcutLabel: "Quick Lookup Shortcut",
+    editQuickLookupShortcut: "Edit (Alt+Q)",
+    quickLookupClipboardLabel: "Clipboard Fallback (PDF / External)",
+    quickLookupClipboardTooltip: "Optional permission: reads clipboard only when no text is selected on the page (ideal for PDFs or external apps). Does not disable the extension on updates.",
+    quickLookupEngineLabel: "Quick Lookup Engine",
+    quickLookupEngineNanoTitle: "Gemini Nano",
+    quickLookupEngineNanoDesc: "Chrome Built-in Prompt API (100% local)",
+    quickLookupEngineCustomTitle: "Custom LLM",
+    quickLookupEngineCustomDesc: "Reuse Custom LLM endpoint & model above",
+    nanoModelStatusTitle: "Gemini Nano Status",
+    refreshBtn: "Refresh",
+    downloadNanoBtn: "Download / Initialize Model",
+    nanoUnavailableHint: "Unavailable on this browser/device. Check",
+    quickLookupLengthLabel: "Output Detail & Length",
+    quickLookupLengthConcise: "Concise (Short card, faster)",
+    quickLookupLengthStandard: "Standard (Meaning, alternate senses, example)",
+    nanoTempLabel: "Temperature (Creativity)",
+    nanoTopKLabel: "Top-K (Diversity)",
+    resetDefaultsBtn: "Reset Defaults",
+    nanoModalTitle: "Download Gemini Nano Model",
+    nanoModalSizeTag: "Estimated Size: ~1.5 GB – 2+ GB",
+    nanoModalSizeDesc: "Chrome manages a one-time local download of Gemini Nano (actual size varies by platform and compression).",
+    nanoModalPrivacyTag: "100% On-Device:",
+    nanoModalPrivacyDesc: "Once downloaded, quick word definitions and sentence breakdowns run locally without sending selected text to external servers.",
+    nanoModalConfirm: "Download Now"
   },
   zh: {
     appTitle: "Nano local translator",
@@ -130,7 +160,37 @@ const I18N = {
     warningCloudP: "若填入第三方云端供应商的 API 地址与密钥，您网页中被翻译的文本将被发送到该供应商服务器。请确认您信任该供应商的隐私政策与安全性。",
     warningNeverShow: "不再提示",
     warningConfirm: "我已知晓并开启",
-    warningCancel: "取消"
+    warningCancel: "取消",
+    quickLookupFeature: "快速询问 (Alt+Q)",
+    quickLookupInfo: "划词后按 Alt+Q 快速呼出轻量化小窗，查询读法、释义、例句或段落拆解。",
+    quickLookupSettingsTitle: "快速询问设置 (Alt+Q)",
+    quickLookupEnableLabel: "启用快速询问功能",
+    quickLookupEnableTooltip: "开启后，主界面的“可选功能”中才会显示快速询问开关，并启用 Alt+Q 快捷键。",
+    quickLookupShortcutLabel: "快速询问快捷键",
+    editQuickLookupShortcut: "编辑 (Alt+Q)",
+    quickLookupClipboardLabel: "无选区时读取剪贴板 (PDF / 外部)",
+    quickLookupClipboardTooltip: "使用 optional_permissions 动态申请剪贴板读取权限，仅在当前网页无选区或处于 PDF 页时兜底读取，不会导致更新后插件被停用。",
+    quickLookupEngineLabel: "快速询问推理引擎",
+    quickLookupEngineNanoTitle: "Gemini Nano",
+    quickLookupEngineNanoDesc: "Chrome 内置端侧模型（100% 本地运行）",
+    quickLookupEngineCustomTitle: "自定义 LLM",
+    quickLookupEngineCustomDesc: "复用上方配置的 Custom LLM 地址与模型",
+    nanoModelStatusTitle: "Gemini Nano 模型状态",
+    refreshBtn: "刷新",
+    downloadNanoBtn: "下载 / 初始化本地模型",
+    nanoUnavailableHint: "当前浏览器或设备暂不可用，请检查",
+    quickLookupLengthLabel: "输出详略与最大长度",
+    quickLookupLengthConcise: "精简（短小卡片、速度更快）",
+    quickLookupLengthStandard: "标准（主释义、其他含义、例句或要点拆解）",
+    nanoTempLabel: "Temperature（创造性 / 随机度）",
+    nanoTopKLabel: "Top-K（采样多样性）",
+    resetDefaultsBtn: "恢复默认",
+    nanoModalTitle: "下载 Gemini Nano 本地模型",
+    nanoModalSizeTag: "预估下载大小：约 1.5 GB – 2+ GB",
+    nanoModalSizeDesc: "首次启用需由 Chrome 后台下载本地大模型文件（具体体积因平台与压缩格式而异），仅需下载一次。",
+    nanoModalPrivacyTag: "100% 本地推理：",
+    nanoModalPrivacyDesc: "下载完成后，单词查询与段落拆解全部在本机完成，不会上传到外部服务器。",
+    nanoModalConfirm: "确认下载"
   },
   'zh-Hant': {
     appTitle: "Nano local translator",
@@ -189,7 +249,37 @@ const I18N = {
     warningCloudP: "若填入第三方雲端供應商的 API 地址與金鑰，您網頁中被翻譯的文本將被發送到該供應商伺服器。請確認您信任該供應商的隱私政策與安全性。",
     warningNeverShow: "不再提示",
     warningConfirm: "我已知曉並開啟",
-    warningCancel: "取消"
+    warningCancel: "取消",
+    quickLookupFeature: "快速詢問 (Alt+Q)",
+    quickLookupInfo: "劃詞後按 Alt+Q 快速呼出輕量化小窗，查詢讀法、釋義、例句或段落拆解。",
+    quickLookupSettingsTitle: "快速詢問設置 (Alt+Q)",
+    quickLookupEnableLabel: "啟用快速詢問功能",
+    quickLookupEnableTooltip: "開啟後，主介面的「可選功能」中才會顯示快速詢問開關，並啟用 Alt+Q 快捷鍵。",
+    quickLookupShortcutLabel: "快速詢問快捷鍵",
+    editQuickLookupShortcut: "編輯 (Alt+Q)",
+    quickLookupClipboardLabel: "無選區時讀取剪貼簿 (PDF / 外部)",
+    quickLookupClipboardTooltip: "使用 optional_permissions 動態申請剪貼簿讀取權限，僅在無選區或 PDF 頁面兜底讀取，不會導致更新後插件被停用。",
+    quickLookupEngineLabel: "快速詢問推理引擎",
+    quickLookupEngineNanoTitle: "Gemini Nano",
+    quickLookupEngineNanoDesc: "Chrome 內建端側模型（100% 本地運行）",
+    quickLookupEngineCustomTitle: "自定義 LLM",
+    quickLookupEngineCustomDesc: "複用上方配置的 Custom LLM 位址與模型",
+    nanoModelStatusTitle: "Gemini Nano 模型狀態",
+    refreshBtn: "重新整理",
+    downloadNanoBtn: "下載 / 初始化本地模型",
+    nanoUnavailableHint: "當前瀏覽器或裝置暫不可用，請檢查",
+    quickLookupLengthLabel: "輸出詳略與最大長度",
+    quickLookupLengthConcise: "精簡（短小卡片、速度更快）",
+    quickLookupLengthStandard: "標準（主釋義、其他含義、例句或要點拆解）",
+    nanoTempLabel: "Temperature（創造性）",
+    nanoTopKLabel: "Top-K（取樣多樣性）",
+    resetDefaultsBtn: "恢復預設",
+    nanoModalTitle: "下載 Gemini Nano 本地模型",
+    nanoModalSizeTag: "預估下載大小：約 1.5 GB – 2+ GB",
+    nanoModalSizeDesc: "首次啟用需由 Chrome 下載本地大模型檔案（實際體積因平台而異），僅需下載一次。",
+    nanoModalPrivacyTag: "100% 本地推理：",
+    nanoModalPrivacyDesc: "下載完成後，單詞查詢與段落拆解全部在本機完成，不傳送至外部伺服器。",
+    nanoModalConfirm: "確認下載"
   },
   ja: {
     appTitle: "Nano local translator",
@@ -483,6 +573,37 @@ const warningNeverShow = $('warningNeverShow');
 const warningConfirmBtn = $('warningConfirmBtn');
 const warningCancelBtn = $('warningCancelBtn');
 
+// Quick Lookup elements
+const itemQuickLookup = $('item-quickLookup');
+const quickLookupSwitch = $('quickLookupSwitch');
+const quickLookupFeatureEnabledSwitch = $('quickLookupFeatureEnabledSwitch');
+const quickLookupSettingsBody = $('quickLookupSettingsBody');
+const quickLookupClipboardSwitch = $('quickLookupClipboardSwitch');
+const quickLookupEngineNano = $('quickLookupEngineNano');
+const quickLookupEngineCustom = $('quickLookupEngineCustom');
+const quickLookupCustomHint = $('quickLookupCustomHint');
+const quickLookupCustomHintText = $('quickLookupCustomHintText');
+const quickLookupNanoPanel = $('quickLookupNanoPanel');
+const nanoAvailabilityBadge = $('nanoAvailabilityBadge');
+const refreshNanoStatusBtn = $('refreshNanoStatusBtn');
+const downloadNanoBtn = $('downloadNanoBtn');
+const nanoInternalsHint = $('nanoInternalsHint');
+const nanoDownloadContainer = $('nanoDownloadContainer');
+const nanoProgressBar = $('nanoProgressBar');
+const nanoDownloadText = $('nanoDownloadText');
+const quickLookupLength = $('quickLookupLength');
+const nanoTempSlider = $('nanoTempSlider');
+const nanoTempVal = $('nanoTempVal');
+const nanoTopKSlider = $('nanoTopKSlider');
+const nanoTopKVal = $('nanoTopKVal');
+const resetNanoParamsBtn = $('resetNanoParamsBtn');
+const nanoDownloadModal = $('nanoDownloadModal');
+const nanoCancelDownloadBtn = $('nanoCancelDownloadBtn');
+const nanoConfirmDownloadBtn = $('nanoConfirmDownloadBtn');
+
+let nanoModelLimits = { defaultTemp: 0.3, maxTemp: 2.0, defaultTopK: 3, maxTopK: 128 };
+let nanoStatusPollTimer = null;
+
 // ── Populate language selects ─────────────────────────
 
 function populateLanguages() {
@@ -563,7 +684,8 @@ async function init() {
     's2tTranslate', 'hoverTranslate', 'youtubeDualSubs', 'ocrTranslate', 'ocrAutoClose', 'ocrAutoCloseTime', 'ocrFontColor', 'ytSubColorMode', 'ytSubColor', 'ytSubOpacity', 'ytSubPosition', 'totalTranslates', 'hideWelcome', 'selectToTranslate',
     'ttsVoice', 'ttsRate', 'ttsPitch', 'ttsVolume',
     'translationEngine', 'customApiUrl', 'customModel', 'customApiKey', 'customConcurrency', 'customChunkSize', 'customPrompt', 'hideCustomModelWarning',
-    's2tTriggerMode', 'showReaderCapsule', 'useMemoryCache', 'excludedDomains'
+    's2tTriggerMode', 'showReaderCapsule', 'useMemoryCache', 'excludedDomains',
+    'quickLookupFeatureEnabled', 'quickLookupActive', 'quickLookupClipboard', 'quickLookupEngine', 'quickLookupLength', 'nanoTemperature', 'nanoTopK'
   ]);
   
   if (saved.totalTranslates) {
@@ -674,6 +796,44 @@ async function init() {
   if (excludedDomains && saved.excludedDomains !== undefined) {
     excludedDomains.value = saved.excludedDomains;
   }
+
+  // Load Quick Lookup settings & sync Optional Features visibility
+  const qlFeatureEnabled = saved.quickLookupFeatureEnabled === true;
+  if (quickLookupFeatureEnabledSwitch) quickLookupFeatureEnabledSwitch.checked = qlFeatureEnabled;
+  if (quickLookupSwitch) quickLookupSwitch.checked = (saved.quickLookupActive !== false);
+  syncQuickLookupVisibility(qlFeatureEnabled);
+
+  const qlEngine = saved.quickLookupEngine === 'custom' ? 'custom' : 'nano';
+  if (qlEngine === 'custom' && quickLookupEngineCustom) {
+    quickLookupEngineCustom.checked = true;
+  } else if (quickLookupEngineNano) {
+    quickLookupEngineNano.checked = true;
+  }
+  syncQuickLookupEngineUI(qlEngine);
+
+  if (quickLookupLength && saved.quickLookupLength) {
+    quickLookupLength.value = saved.quickLookupLength;
+  }
+  if (nanoTempSlider) {
+    const temp = saved.nanoTemperature !== undefined ? saved.nanoTemperature : 0.3;
+    nanoTempSlider.value = temp;
+    if (nanoTempVal) nanoTempVal.textContent = String(temp);
+  }
+  if (nanoTopKSlider) {
+    const topK = saved.nanoTopK !== undefined ? saved.nanoTopK : 3;
+    nanoTopKSlider.value = topK;
+    if (nanoTopKVal) nanoTopKVal.textContent = String(topK);
+  }
+
+  if (quickLookupClipboardSwitch) {
+    let hasClipPerm = false;
+    try {
+      hasClipPerm = await chrome.permissions.contains({ permissions: ['clipboardRead'] });
+    } catch (e) {}
+    quickLookupClipboardSwitch.checked = Boolean(saved.quickLookupClipboard && hasClipPerm);
+  }
+
+  await refreshNanoStatus();
 
   await refreshStatus();
 
@@ -954,6 +1114,151 @@ async function init() {
     });
   }
 
+  // Quick Lookup settings listeners
+  if (quickLookupFeatureEnabledSwitch) {
+    quickLookupFeatureEnabledSwitch.addEventListener('change', async (e) => {
+      const enabled = e.target.checked;
+      await chrome.storage.local.set({ quickLookupFeatureEnabled: enabled });
+      syncQuickLookupVisibility(enabled);
+    });
+  }
+
+  if (quickLookupSwitch) {
+    quickLookupSwitch.addEventListener('change', async (e) => {
+      await chrome.storage.local.set({ quickLookupActive: e.target.checked });
+    });
+  }
+
+  if (quickLookupClipboardSwitch) {
+    quickLookupClipboardSwitch.addEventListener('change', async (e) => {
+      const wantEnable = e.target.checked;
+      if (wantEnable) {
+        try {
+          const granted = await chrome.permissions.request({ permissions: ['clipboardRead'] });
+          if (!granted) {
+            quickLookupClipboardSwitch.checked = false;
+            await chrome.storage.local.set({ quickLookupClipboard: false });
+            showSettingsNotice('Clipboard permission was not granted.', 'error');
+            return;
+          }
+          await chrome.storage.local.set({ quickLookupClipboard: true });
+        } catch (err) {
+          quickLookupClipboardSwitch.checked = false;
+          await chrome.storage.local.set({ quickLookupClipboard: false });
+          showSettingsNotice(err.message || 'Clipboard permission request failed.', 'error');
+        }
+      } else {
+        await chrome.storage.local.set({ quickLookupClipboard: false });
+        try {
+          await chrome.permissions.remove({ permissions: ['clipboardRead'] });
+        } catch (err) {}
+      }
+    });
+  }
+
+  if (quickLookupEngineNano) {
+    quickLookupEngineNano.addEventListener('change', async () => {
+      if (quickLookupEngineNano.checked) {
+        await chrome.storage.local.set({ quickLookupEngine: 'nano' });
+        syncQuickLookupEngineUI('nano');
+      }
+    });
+  }
+
+  if (quickLookupEngineCustom) {
+    quickLookupEngineCustom.addEventListener('change', async () => {
+      if (quickLookupEngineCustom.checked) {
+        await chrome.storage.local.set({ quickLookupEngine: 'custom' });
+        syncQuickLookupEngineUI('custom');
+      }
+    });
+  }
+
+  if (quickLookupLength) {
+    quickLookupLength.addEventListener('change', async (e) => {
+      await chrome.storage.local.set({ quickLookupLength: e.target.value });
+      chrome.runtime.sendMessage({ type: 'invalidateQuickLookup' }).catch(() => {});
+    });
+  }
+
+  if (nanoTempSlider) {
+    nanoTempSlider.addEventListener('input', () => {
+      if (nanoTempVal) nanoTempVal.textContent = nanoTempSlider.value;
+    });
+    nanoTempSlider.addEventListener('change', async () => {
+      await chrome.storage.local.set({ nanoTemperature: parseFloat(nanoTempSlider.value) });
+      chrome.runtime.sendMessage({ type: 'invalidateQuickLookup' }).catch(() => {});
+    });
+  }
+
+  if (nanoTopKSlider) {
+    nanoTopKSlider.addEventListener('input', () => {
+      if (nanoTopKVal) nanoTopKVal.textContent = nanoTopKSlider.value;
+    });
+    nanoTopKSlider.addEventListener('change', async () => {
+      await chrome.storage.local.set({ nanoTopK: parseInt(nanoTopKSlider.value, 10) });
+      chrome.runtime.sendMessage({ type: 'invalidateQuickLookup' }).catch(() => {});
+    });
+  }
+
+  if (resetNanoParamsBtn) {
+    resetNanoParamsBtn.addEventListener('click', async () => {
+      const defTemp = Math.min(0.3, nanoModelLimits.maxTemp);
+      const defTopK = Math.min(nanoModelLimits.defaultTopK || 3, nanoModelLimits.maxTopK);
+      if (nanoTempSlider) nanoTempSlider.value = defTemp;
+      if (nanoTempVal) nanoTempVal.textContent = String(defTemp);
+      if (nanoTopKSlider) nanoTopKSlider.value = defTopK;
+      if (nanoTopKVal) nanoTopKVal.textContent = String(defTopK);
+      if (quickLookupLength) quickLookupLength.value = 'standard';
+      await chrome.storage.local.set({
+        nanoTemperature: defTemp,
+        nanoTopK: defTopK,
+        quickLookupLength: 'standard'
+      });
+      chrome.runtime.sendMessage({ type: 'invalidateQuickLookup' }).catch(() => {});
+      showSettingsNotice('Quick Lookup parameters reset to defaults.', 'success');
+    });
+  }
+
+  if (refreshNanoStatusBtn) {
+    refreshNanoStatusBtn.addEventListener('click', () => refreshNanoStatus());
+  }
+
+  if (downloadNanoBtn) {
+    downloadNanoBtn.addEventListener('click', async () => {
+      const status = await getNanoAvailability();
+      if (status === 'available') {
+        downloadNanoBtn.disabled = true;
+        downloadNanoBtn.textContent = 'Warming up...';
+        try {
+          const resp = await chrome.runtime.sendMessage({ type: 'warmUpNano' });
+          showSettingsNotice(resp?.ok ? 'Gemini Nano session ready.' : (resp?.error || 'Warm-up failed.'), resp?.ok ? 'success' : 'error');
+        } catch (err) {
+          showSettingsNotice(err.message || 'Warm-up failed.', 'error');
+        } finally {
+          await refreshNanoStatus();
+        }
+        return;
+      }
+      if (nanoDownloadModal && !nanoDownloadModal.open) {
+        nanoDownloadModal.showModal();
+      }
+    });
+  }
+
+  if (nanoCancelDownloadBtn) {
+    nanoCancelDownloadBtn.addEventListener('click', () => {
+      if (nanoDownloadModal?.open) nanoDownloadModal.close();
+    });
+  }
+
+  if (nanoConfirmDownloadBtn) {
+    nanoConfirmDownloadBtn.addEventListener('click', async () => {
+      if (nanoDownloadModal?.open) nanoDownloadModal.close();
+      await triggerNanoDownloadInPopup();
+    });
+  }
+
   // Test Custom LLM connection
   if (testCustomBtn) {
     testCustomBtn.addEventListener('click', async () => {
@@ -1056,8 +1361,16 @@ async function onSaveSettings() {
     s2tTriggerMode: s2tTriggerMode ? s2tTriggerMode.value : 'bubble',
     showReaderCapsule: showReaderCapsuleSwitch ? showReaderCapsuleSwitch.checked : true,
     useMemoryCache: useMemoryCacheSwitch ? useMemoryCacheSwitch.checked : true,
-    excludedDomains: excludedDomains ? excludedDomains.value : ''
+    excludedDomains: excludedDomains ? excludedDomains.value : '',
+    quickLookupFeatureEnabled: quickLookupFeatureEnabledSwitch ? quickLookupFeatureEnabledSwitch.checked : false,
+    quickLookupActive: quickLookupSwitch ? quickLookupSwitch.checked : true,
+    quickLookupClipboard: quickLookupClipboardSwitch ? quickLookupClipboardSwitch.checked : false,
+    quickLookupEngine: quickLookupEngineCustom && quickLookupEngineCustom.checked ? 'custom' : 'nano',
+    quickLookupLength: quickLookupLength ? quickLookupLength.value : 'standard',
+    nanoTemperature: nanoTempSlider ? parseFloat(nanoTempSlider.value) : 0.3,
+    nanoTopK: nanoTopKSlider ? parseInt(nanoTopKSlider.value, 10) : 3
   });
+  chrome.runtime.sendMessage({ type: 'invalidateQuickLookup' }).catch(() => {});
   
   settingsStatusMsg.textContent = 'Settings saved!';
   settingsStatusMsg.className = 'status-msg success';
@@ -1298,6 +1611,191 @@ function showStatus(msg, type) {
 
 function hideStatus() {
   statusMsg.hidden = true;
+}
+
+// ── Quick Lookup helpers ──────────────────────────────
+
+function syncQuickLookupVisibility(enabled) {
+  if (itemQuickLookup) {
+    itemQuickLookup.hidden = !enabled;
+  }
+  if (quickLookupSettingsBody) {
+    quickLookupSettingsBody.classList.toggle('is-disabled', !enabled);
+  }
+}
+
+function syncQuickLookupEngineUI(engine) {
+  const isCustom = engine === 'custom';
+  if (quickLookupNanoPanel) {
+    quickLookupNanoPanel.hidden = isCustom;
+  }
+  if (quickLookupCustomHint) {
+    quickLookupCustomHint.hidden = !isCustom;
+    if (isCustom && quickLookupCustomHintText) {
+      const urlVal = customApiUrl?.value?.trim() || 'http://localhost:11434/v1';
+      const modelVal = customModel?.value?.trim() || 'qwen2.5:7b';
+      quickLookupCustomHintText.textContent = `Reusing Custom LLM: ${modelVal} (${urlVal})`;
+    }
+  }
+}
+
+function showSettingsNotice(msg, type = 'success') {
+  if (!settingsStatusMsg) return;
+  settingsStatusMsg.textContent = msg;
+  settingsStatusMsg.className = 'status-msg ' + type;
+  settingsStatusMsg.hidden = false;
+  setTimeout(() => {
+    settingsStatusMsg.hidden = true;
+  }, 2400);
+}
+
+async function getNanoAvailability() {
+  if (typeof globalThis.LanguageModel === 'undefined' || !globalThis.LanguageModel.availability) {
+    return 'unavailable';
+  }
+  try {
+    return await globalThis.LanguageModel.availability({
+      expectedInputs: [{ type: 'text', languages: ['en'] }],
+      expectedOutputs: [{ type: 'text', languages: ['en'] }]
+    });
+  } catch (e) {
+    try {
+      return await globalThis.LanguageModel.availability();
+    } catch (e2) {
+      return 'unavailable';
+    }
+  }
+}
+
+async function refreshNanoStatus() {
+  if (!nanoAvailabilityBadge) return;
+  if (nanoStatusPollTimer) {
+    clearTimeout(nanoStatusPollTimer);
+    nanoStatusPollTimer = null;
+  }
+
+  if (typeof globalThis.LanguageModel === 'undefined') {
+    nanoAvailabilityBadge.textContent = 'Unavailable';
+    nanoAvailabilityBadge.className = 'nano-status-badge is-unavailable';
+    if (downloadNanoBtn) {
+      downloadNanoBtn.disabled = true;
+      downloadNanoBtn.textContent = 'Prompt API Unavailable (Chrome 138+)';
+    }
+    if (nanoInternalsHint) nanoInternalsHint.hidden = false;
+    return;
+  }
+
+  try {
+    if (typeof globalThis.LanguageModel.params === 'function') {
+      const p = await globalThis.LanguageModel.params();
+      if (p) {
+        nanoModelLimits = {
+          defaultTemp: p.defaultTemperature ?? 0.3,
+          maxTemp: p.maxTemperature ?? 2.0,
+          defaultTopK: p.defaultTopK ?? 3,
+          maxTopK: p.maxTopK ?? 128
+        };
+        if (nanoTempSlider) nanoTempSlider.max = String(nanoModelLimits.maxTemp);
+        if (nanoTopKSlider) nanoTopKSlider.max = String(nanoModelLimits.maxTopK);
+      }
+    }
+  } catch (e) {}
+
+  const status = await getNanoAvailability();
+  if (status === 'available') {
+    nanoAvailabilityBadge.textContent = 'Ready';
+    nanoAvailabilityBadge.className = 'nano-status-badge is-ready';
+    if (downloadNanoBtn) {
+      downloadNanoBtn.disabled = false;
+      downloadNanoBtn.textContent = '✓ Ready (Warm Up)';
+    }
+    if (nanoInternalsHint) nanoInternalsHint.hidden = true;
+    if (nanoDownloadContainer) nanoDownloadContainer.hidden = true;
+  } else if (status === 'downloadable') {
+    nanoAvailabilityBadge.textContent = 'Downloadable';
+    nanoAvailabilityBadge.className = 'nano-status-badge is-downloadable';
+    if (downloadNanoBtn) {
+      downloadNanoBtn.disabled = false;
+      downloadNanoBtn.textContent = 'Download Gemini Nano (~1.5–2+ GB)';
+    }
+    if (nanoInternalsHint) nanoInternalsHint.hidden = true;
+  } else if (status === 'downloading') {
+    nanoAvailabilityBadge.textContent = 'Downloading...';
+    nanoAvailabilityBadge.className = 'nano-status-badge is-downloading';
+    if (downloadNanoBtn) {
+      downloadNanoBtn.disabled = true;
+      downloadNanoBtn.textContent = 'Downloading in Chrome...';
+    }
+    if (nanoInternalsHint) nanoInternalsHint.hidden = true;
+    nanoStatusPollTimer = setTimeout(() => {
+      refreshNanoStatus();
+    }, 2500);
+  } else {
+    nanoAvailabilityBadge.textContent = 'Unavailable';
+    nanoAvailabilityBadge.className = 'nano-status-badge is-unavailable';
+    if (downloadNanoBtn) {
+      downloadNanoBtn.disabled = true;
+      downloadNanoBtn.textContent = 'Model Unavailable';
+    }
+    if (nanoInternalsHint) nanoInternalsHint.hidden = false;
+  }
+}
+
+async function triggerNanoDownloadInPopup() {
+  if (typeof globalThis.LanguageModel === 'undefined') {
+    showSettingsNotice('LanguageModel API not available in this Chrome version.', 'error');
+    return;
+  }
+
+  if (downloadNanoBtn) {
+    downloadNanoBtn.disabled = true;
+    downloadNanoBtn.textContent = 'Starting download...';
+  }
+  if (nanoAvailabilityBadge) {
+    nanoAvailabilityBadge.textContent = 'Downloading...';
+    nanoAvailabilityBadge.className = 'nano-status-badge is-downloading';
+  }
+  if (nanoDownloadContainer) nanoDownloadContainer.hidden = false;
+  if (nanoProgressBar) nanoProgressBar.value = 0;
+  if (nanoDownloadText) nanoDownloadText.textContent = 'Downloading Gemini Nano... 0%';
+
+  try {
+    const temp = nanoTempSlider ? parseFloat(nanoTempSlider.value) : 0.3;
+    const topK = nanoTopKSlider ? parseInt(nanoTopKSlider.value, 10) : 3;
+    const session = await globalThis.LanguageModel.create({
+      expectedInputs: [{ type: 'text', languages: ['en'] }],
+      expectedOutputs: [{ type: 'text', languages: ['en'] }],
+      temperature: temp,
+      topK: topK,
+      monitor(m) {
+        m.addEventListener('downloadprogress', (e) => {
+          const total = e.total || 1;
+          const loaded = e.loaded || 0;
+          const percent = Math.min(100, Math.max(0, Math.round((loaded / total) * 100)));
+          if (nanoProgressBar) nanoProgressBar.value = percent;
+          if (nanoDownloadText) {
+            if (total > 1000) {
+              const loadedMB = (loaded / (1024 * 1024)).toFixed(0);
+              const totalMB = (total / (1024 * 1024)).toFixed(0);
+              nanoDownloadText.textContent = `Downloading Gemini Nano... ${percent}% (${loadedMB}MB / ${totalMB}MB)`;
+            } else {
+              nanoDownloadText.textContent = `Downloading Gemini Nano... ${percent}%`;
+            }
+          }
+        });
+      }
+    });
+    session?.destroy?.();
+    if (nanoProgressBar) nanoProgressBar.value = 100;
+    if (nanoDownloadText) nanoDownloadText.textContent = 'Gemini Nano Ready (100%)';
+    chrome.runtime.sendMessage({ type: 'invalidateQuickLookup' }).catch(() => {});
+    showSettingsNotice('Gemini Nano downloaded and ready!', 'success');
+    await refreshNanoStatus();
+  } catch (err) {
+    showSettingsNotice('Gemini Nano download failed: ' + (err?.message || String(err)), 'error');
+    if (nanoDownloadContainer) nanoDownloadContainer.hidden = true;
+    await refreshNanoStatus();
+  }
 }
 
 // ── Start ─────────────────────────────────────────────

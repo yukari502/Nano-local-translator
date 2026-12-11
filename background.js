@@ -1,4 +1,5 @@
-// Background Service Worker — 调用 Chrome Translator API
+// Background Service Worker — 调用 Chrome Translator API & Gemini Nano Quick Lookup
+importScripts('shared/lookup-utils.js');
 
 // Clean up any legacy persistent cache in storage
 chrome.storage.local.remove(['persistentTranslationCache', 'useCache']).catch(() => {});
@@ -50,6 +51,26 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.type === 'clearMemoryCache') {
     sessionCache.clear();
     sendResponse({ ok: true });
+    return true;
+  }
+  if (request.type === 'invalidateQuickLookup') {
+    if (activeLookupAbort) {
+      try { activeLookupAbort.abort(); } catch (e) {}
+      activeLookupAbort = null;
+    }
+    sendResponse({ ok: true });
+    return true;
+  }
+  if (request.type === 'warmUpNano') {
+    handleWarmUpNano()
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ ok: false, error: err?.message || String(err) }));
+    return true;
+  }
+  if (request.type === 'readQuickLookupClipboard') {
+    readClipboardViaOffscreen()
+      .then(res => sendResponse(res))
+      .catch(err => sendResponse({ ok: false, text: '', error: err?.message || String(err) }));
     return true;
   }
   if (request.type === 'checkApi') {
@@ -142,6 +163,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
 
 let creatingOffscreen;
 let offscreenIdleTimer = null;
+let offscreenHasClipboardReason = false;
 
 function resetOffscreenIdleTimer() {
   if (offscreenIdleTimer) clearTimeout(offscreenIdleTimer);
@@ -150,26 +172,57 @@ function resetOffscreenIdleTimer() {
       if (await chrome.offscreen.hasDocument()) {
         await chrome.offscreen.closeDocument();
       }
+      offscreenHasClipboardReason = false;
     } catch (e) {}
   }, 60000); // 60s idle timeout
 }
 
-async function setupOffscreenDocument() {
+async function setupOffscreenDocument({ needClipboard = false } = {}) {
   resetOffscreenIdleTimer();
   const path = 'offscreen.html';
-  if (await chrome.offscreen.hasDocument()) return;
-  
+  const hasDoc = await chrome.offscreen.hasDocument();
+  if (hasDoc) {
+    if (!needClipboard || offscreenHasClipboardReason) return;
+    await chrome.offscreen.closeDocument();
+    offscreenHasClipboardReason = false;
+  }
+
+  const reasons = [chrome.offscreen.Reason.WORKERS, chrome.offscreen.Reason.AUDIO_PLAYBACK];
+  if (needClipboard && chrome.offscreen.Reason.CLIPBOARD) {
+    reasons.push(chrome.offscreen.Reason.CLIPBOARD);
+  }
+
   if (creatingOffscreen) {
     await creatingOffscreen;
   } else {
     creatingOffscreen = chrome.offscreen.createDocument({
       url: path,
-      reasons: [chrome.offscreen.Reason.WORKERS, chrome.offscreen.Reason.AUDIO_PLAYBACK],
-      justification: 'Run Tesseract OCR worker and play TTS audio'
+      reasons,
+      justification: needClipboard
+        ? 'Run Tesseract OCR worker, play TTS audio, and read optional clipboard fallback'
+        : 'Run Tesseract OCR worker and play TTS audio'
     });
     await creatingOffscreen;
+    offscreenHasClipboardReason = needClipboard;
     creatingOffscreen = null;
   }
+}
+
+async function readClipboardViaOffscreen() {
+  const hasPerm = await chrome.permissions.contains({ permissions: ['clipboardRead'] });
+  if (!hasPerm) {
+    return { ok: false, granted: false, text: '' };
+  }
+  await setupOffscreenDocument({ needClipboard: true });
+  resetOffscreenIdleTimer();
+  const resp = await chrome.runtime.sendMessage({ action: 'read_clipboard' });
+  resetOffscreenIdleTimer();
+  return {
+    ok: Boolean(resp?.ok),
+    granted: true,
+    text: String(resp?.text || '').trim().slice(0, 2000),
+    error: resp?.error
+  };
 }
 
 async function handleOcrRequest(request) {
@@ -273,6 +326,8 @@ chrome.commands.onCommand.addListener(async (command) => {
     } else {
       debugLog('No active tab found.');
     }
+  } else if (command === 'quick-lookup') {
+    await handleQuickLookupCommand();
   }
 });
 
@@ -879,3 +934,610 @@ async function handleSpeak({ text, lang }) {
     return { ok: false, error: err.message || String(err) };
   }
 }
+
+// ============================================
+// Quick Lookup (Gemini Nano + Custom LLM)
+// ============================================
+let quickLookupWindowId = null;
+let activeQuickLookupPort = null;
+let activeLookupAbort = null;
+let pendingQuickLookupPayload = null;
+
+chrome.windows.onRemoved.addListener((windowId) => {
+  if (windowId === quickLookupWindowId) {
+    quickLookupWindowId = null;
+  }
+});
+
+async function savePendingQuickLookup(payload) {
+  pendingQuickLookupPayload = payload;
+  if (chrome.storage.session) {
+    try {
+      await chrome.storage.session.set({ pendingQuickLookup: payload });
+    } catch (e) {}
+  }
+}
+
+async function consumePendingQuickLookup() {
+  let payload = pendingQuickLookupPayload;
+  pendingQuickLookupPayload = null;
+  if (!payload && chrome.storage.session) {
+    try {
+      const data = await chrome.storage.session.get(['pendingQuickLookup']);
+      payload = data?.pendingQuickLookup || null;
+      await chrome.storage.session.remove(['pendingQuickLookup']);
+    } catch (e) {}
+  } else if (chrome.storage.session) {
+    chrome.storage.session.remove(['pendingQuickLookup']).catch(() => {});
+  }
+  return payload;
+}
+
+async function handleQuickLookupCommand() {
+  const settings = await chrome.storage.local.get([
+    'isEnabled',
+    'quickLookupFeatureEnabled',
+    'quickLookupActive',
+    'quickLookupClipboard'
+  ]);
+  if (settings.isEnabled === false || settings.quickLookupFeatureEnabled !== true || settings.quickLookupActive === false) {
+    return;
+  }
+
+  let text = '';
+  let contextSentence = '';
+  let pageLang = '';
+  let sourceType = 'empty';
+
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab && tab.id) {
+      try {
+        const selResp = await chrome.tabs.sendMessage(tab.id, { action: 'get_selection_with_context' });
+        if (selResp && selResp.text) {
+          text = String(selResp.text).trim();
+          contextSentence = String(selResp.contextSentence || '').trim();
+          pageLang = String(selResp.pageLang || '').trim();
+          sourceType = 'selection';
+        }
+      } catch (e) {
+        // Expected on Chrome PDF viewer, chrome:// pages, or unscripted tabs
+      }
+    }
+  } catch (e) {}
+
+  if (!text && settings.quickLookupClipboard) {
+    try {
+      const clip = await readClipboardViaOffscreen();
+      if (clip?.granted && clip.text) {
+        text = clip.text;
+        sourceType = 'clipboard';
+      }
+    } catch (e) {}
+  }
+
+  const payload = {
+    text,
+    contextSentence,
+    pageLang,
+    sourceType,
+    clipboardEnabled: Boolean(settings.quickLookupClipboard),
+    createdAt: Date.now()
+  };
+
+  if (quickLookupWindowId !== null) {
+    try {
+      await chrome.windows.get(quickLookupWindowId);
+      await chrome.windows.update(quickLookupWindowId, { focused: true });
+      if (activeQuickLookupPort) {
+        activeQuickLookupPort.postMessage({ type: 'incoming_query', payload });
+        return;
+      }
+    } catch (e) {
+      quickLookupWindowId = null;
+    }
+  }
+
+  await savePendingQuickLookup(payload);
+
+  const createOpts = {
+    url: chrome.runtime.getURL('popup/lookup.html'),
+    type: 'popup',
+    width: 420,
+    height: 550,
+    focused: true
+  };
+  try {
+    const curWin = await chrome.windows.getLastFocused();
+    if (curWin && typeof curWin.left === 'number' && typeof curWin.width === 'number') {
+      createOpts.left = Math.max(0, Math.round(curWin.left + curWin.width - createOpts.width - 24));
+      createOpts.top = Math.max(0, Math.round((curWin.top || 0) + 72));
+    }
+  } catch (e) {}
+
+  const win = await chrome.windows.create(createOpts);
+  quickLookupWindowId = win?.id ?? null;
+}
+
+async function handleWarmUpNano() {
+  if (typeof globalThis.LanguageModel === 'undefined') {
+    return { ok: false, error: 'LanguageModel API unavailable' };
+  }
+  const avail = await checkNanoAvailabilityInSW();
+  if (avail !== 'available') {
+    return { ok: false, error: `Model status is ${avail}` };
+  }
+  const session = await globalThis.LanguageModel.create({
+    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    expectedOutputs: [{ type: 'text', languages: ['en'] }]
+  });
+  session?.destroy?.();
+  return { ok: true };
+}
+
+async function checkNanoAvailabilityInSW() {
+  if (typeof globalThis.LanguageModel === 'undefined' || !globalThis.LanguageModel.availability) {
+    return 'unavailable';
+  }
+  try {
+    return await globalThis.LanguageModel.availability({
+      expectedInputs: [{ type: 'text', languages: ['en'] }],
+      expectedOutputs: [{ type: 'text', languages: ['en'] }]
+    });
+  } catch (e) {
+    try {
+      return await globalThis.LanguageModel.availability();
+    } catch (e2) {
+      return 'unavailable';
+    }
+  }
+}
+
+async function createFreshNanoSession({ systemPrompt, temperature, topK, targetLang = 'en' }) {
+  if (typeof globalThis.LanguageModel === 'undefined') {
+    throw new Error('Chrome Built-in LanguageModel API is not available on this browser.');
+  }
+
+  const avail = await checkNanoAvailabilityInSW();
+  if (avail !== 'available') {
+    if (avail === 'downloadable' || avail === 'downloading') {
+      throw new Error('Gemini Nano is not downloaded yet. Please open Settings -> Quick Lookup to download it (~1.5–2+ GB).');
+    }
+    throw new Error('Gemini Nano is unavailable on this browser/device.');
+  }
+
+  const targetBase = normalizeLangTag(targetLang);
+  const outLang = (targetBase === 'en' || targetBase === 'es' || targetBase === 'ja') ? targetBase : 'en';
+
+  return await globalThis.LanguageModel.create({
+    expectedInputs: [{ type: 'text', languages: ['en'] }],
+    expectedOutputs: [{ type: 'text', languages: [outLang] }],
+    initialPrompts: [{ role: 'system', content: systemPrompt }],
+    temperature,
+    topK
+  });
+}
+
+async function detectLookupSourceLang(text, hintLang = '', contextSentence = '') {
+  const heuristic = QuickLookupUtils.detectHeuristicSourceLang(text, hintLang, contextSentence);
+  const t = (text || '').trim();
+  const hasPureHanOnly = /[\u4e00-\u9fff]/.test(t) && !/[\u3040-\u309f\u30a0-\u30ff\uac00-\ud7af]/.test(t);
+
+  // If unambiguous Kana / Hangul / Cyrillic / Arabic, trust immediately
+  if (heuristic === 'ja' || heuristic === 'ko' || heuristic === 'ru' || heuristic === 'ar') {
+    return heuristic;
+  }
+  if (heuristic === 'zh' && !hasPureHanOnly) {
+    return 'zh';
+  }
+  // For pure Kanji (e.g. "推薦", "目安"), surrounding context Kana ALWAYS beats page/settings hint
+  if (hasPureHanOnly) {
+    if (contextSentence && /[\u3040-\u309f\u30a0-\u30ff]/.test(contextSentence)) {
+      return 'ja';
+    }
+    if (contextSentence && /[\uac00-\ud7af]/.test(contextSentence)) {
+      return 'ko';
+    }
+    const normHint = (hintLang || '').split('-')[0].toLowerCase();
+    if (normHint === 'ja' || normHint === 'ko' || normHint === 'zh') {
+      return normHint;
+    }
+    return heuristic;
+  }
+
+  if (t.length >= 8) {
+    try {
+      const detector = await getOrCreateDetector();
+      if (detector) {
+        const res = await detector.detect(t.slice(0, 300));
+        if (res && res.length > 0 && res[0].confidence > 0.35) {
+          const code = res[0].detectedLanguage.split('-')[0].toLowerCase();
+          if (code && code !== 'und' && code !== 'unknown') return code;
+        }
+      }
+    } catch (e) {}
+  }
+
+  return heuristic || 'en';
+}
+
+function safePortPost(port, msg) {
+  try {
+    port.postMessage(msg);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function executeQuickLookup({ requestId = 0, text, contextSentence = '', pageLang = '', forceMode = null, forceSourceLang = null, forceTargetLang = null, port }) {
+  if (activeLookupAbort) {
+    try { activeLookupAbort.abort(); } catch (e) {}
+    activeLookupAbort = null;
+  }
+
+  const trimmed = (text || '').trim();
+  if (!trimmed) {
+    safePortPost(port, { type: 'error', requestId, message: 'No text provided.' });
+    return;
+  }
+
+  const abortController = new AbortController();
+  activeLookupAbort = abortController;
+  const signal = abortController.signal;
+
+  const settings = await chrome.storage.local.get([
+    'sourceLang',
+    'targetLang',
+    'quickLookupTargetLang',
+    'quickLookupEngine',
+    'quickLookupLength',
+    'nanoTemperature',
+    'nanoTopK',
+    'customApiUrl',
+    'customApiKey',
+    'customModel'
+  ]);
+
+  const mainTargetLang = settings.targetLang || 'en';
+  const storedCustomTarget = settings.quickLookupTargetLang && settings.quickLookupTargetLang !== 'follow_main'
+    ? settings.quickLookupTargetLang
+    : '';
+  const targetLang = (forceTargetLang && forceTargetLang !== 'follow_main')
+    ? forceTargetLang
+    : (storedCustomTarget || mainTargetLang);
+  const engine = settings.quickLookupEngine === 'custom' ? 'custom' : 'nano';
+  const lengthPreset = settings.quickLookupLength === 'concise' ? 'concise' : 'standard';
+  const temperature = typeof settings.nanoTemperature === 'number' ? settings.nanoTemperature : 0.3;
+  const topK = typeof settings.nanoTopK === 'number' ? settings.nanoTopK : 3;
+
+  const hintLang = pageLang || (settings.sourceLang && settings.sourceLang !== 'auto' ? settings.sourceLang : '');
+  const sourceLang = (forceSourceLang && forceSourceLang !== 'auto')
+    ? forceSourceLang
+    : await detectLookupSourceLang(trimmed, hintLang, contextSentence);
+  const mode = (forceMode === 'word' || forceMode === 'sentence')
+    ? forceMode
+    : QuickLookupUtils.classifyLookupMode(trimmed, sourceLang);
+
+  const spec = QuickLookupUtils.buildQuickLookupSpec({
+    text: trimmed,
+    contextSentence,
+    sourceLang,
+    targetLang,
+    mode,
+    lengthPreset
+  });
+
+  safePortPost(port, {
+    type: 'meta',
+    requestId,
+    payload: {
+      text: trimmed,
+      contextSentence,
+      sourceLang,
+      targetLang,
+      targetLangName: QuickLookupUtils.getTargetLangName(targetLang),
+      mode,
+      engine,
+      lengthPreset,
+      modelLabel: engine === 'custom' ? (settings.customModel || 'Custom LLM') : 'Gemini Nano'
+    }
+  });
+
+  if (engine === 'custom') {
+    await streamQuickLookupWithCustomLLM({ requestId, spec, settings, temperature, port, signal });
+  } else {
+    await streamQuickLookupWithNano({ requestId, spec, sourceLang, targetLang, temperature, topK, port, signal });
+  }
+}
+
+async function detectExplanationLanguage(sample) {
+  const s = (sample || '').trim();
+  if (!s) return null;
+  if (/[\u3040-\u309f\u30a0-\u30ff]{2,}/.test(s)) return 'ja';
+  if (/[\uac00-\ud7af]{2,}/.test(s)) return 'ko';
+  if (/[\u4e00-\u9fff]{2,}/.test(s)) return 'zh';
+  if (/[\u0400-\u04ff]{3,}/.test(s)) return 'ru';
+  if (/[\u0600-\u06ff]{3,}/.test(s)) return 'ar';
+
+  try {
+    const detector = await getOrCreateDetector();
+    if (detector && s.length >= 4) {
+      const res = await detector.detect(s.slice(0, 300));
+      if (res && res.length > 0 && res[0].confidence > 0.35) {
+        const code = normalizeLangTag(res[0].detectedLanguage);
+        if (code && code !== 'und' && code !== 'unknown') return code;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function repairLookupLanguageDriftIfNeeded({ fullText, mode, lengthPreset, targetLang }) {
+  const parsed = QuickLookupUtils.parseStructuredLookup(fullText, mode);
+  if (!parsed.structured) return { finalText: fullText, needsTranslation: null };
+
+  const s = parsed.sections;
+  const sampleText = mode === 'word'
+    ? [s.MEANING, s.OTHER, s.POS].filter(Boolean).join(' ')
+    : [s.SUMMARY, s.BREAKDOWN].filter(Boolean).join(' ');
+
+  const detectedOutLang = await detectExplanationLanguage(sampleText);
+  const targetBase = normalizeLangTag(targetLang);
+  const needsTranslate = Boolean(detectedOutLang && detectedOutLang !== targetBase);
+
+  let posOut = s.POS || '';
+  let meaningOut = s.MEANING || '';
+  let otherOut = s.OTHER || '';
+  let summaryOut = s.SUMMARY || '';
+  let breakdownOut = s.BREAKDOWN || '';
+  let termsOut = s.TERMS || '';
+  let unresolvedDrift = null;
+
+  if (needsTranslate) {
+    let translatedOk = false;
+    try {
+      const api = getBuiltinTranslationApi();
+      if (api) {
+        const avail = await api.check({ sourceLanguage: detectedOutLang, targetLanguage: targetLang }).catch(() => 'unavailable');
+        if (avail === 'available' || avail === 'readily') {
+          const translator = await api.create({ sourceLanguage: detectedOutLang, targetLanguage: targetLang });
+          if (translator && typeof translator.translate === 'function') {
+            const translateSafe = async (val) => {
+              if (!val || /^(none|-)$/i.test(val.trim())) return val;
+              try {
+                return (await translator.translate(val)).trim() || val;
+              } catch (e) {
+                return val;
+              }
+            };
+            if (mode === 'word') {
+              posOut = await translateSafe(posOut);
+              meaningOut = await translateSafe(meaningOut);
+              if (otherOut) otherOut = await translateSafe(otherOut);
+            } else {
+              summaryOut = await translateSafe(summaryOut);
+              if (breakdownOut) breakdownOut = await translateSafe(breakdownOut);
+              if (termsOut) termsOut = await translateSafe(termsOut);
+            }
+            translator.destroy?.();
+            translatedOk = true;
+          }
+        }
+      }
+    } catch (e) {}
+
+    if (!translatedOk) {
+      unresolvedDrift = { from: detectedOutLang, to: targetLang };
+    }
+  }
+
+  let rebuilt = fullText;
+  if (mode === 'word') {
+    const outLines = [];
+    if (s.READING) outLines.push(`[READING] ${s.READING}`);
+    if (posOut) outLines.push(`[POS] ${posOut}`);
+    if (meaningOut) outLines.push(`[MEANING] ${meaningOut}`);
+    if (lengthPreset !== 'concise') {
+      if (otherOut) outLines.push(`[OTHER] ${otherOut}`);
+      if (s.EXAMPLE) outLines.push(`[EXAMPLE] ${QuickLookupUtils.stripExampleTranslation(s.EXAMPLE)}`);
+    }
+    rebuilt = outLines.join('\n');
+  } else {
+    const outLines = [];
+    if (summaryOut) outLines.push(`[SUMMARY] ${summaryOut}`);
+    if (breakdownOut) outLines.push(`[BREAKDOWN]\n${breakdownOut}`);
+    if (lengthPreset !== 'concise' && termsOut) {
+      outLines.push(`[TERMS] ${termsOut}`);
+    }
+    rebuilt = outLines.join('\n');
+  }
+
+  return { finalText: rebuilt, needsTranslation: unresolvedDrift };
+}
+
+async function streamQuickLookupWithNano({ requestId = 0, spec, sourceLang, targetLang, temperature, topK, port, signal }) {
+  let querySession = null;
+  try {
+    // Fresh isolated session per query so prior context never leaks
+    querySession = await createFreshNanoSession({
+      systemPrompt: spec.systemPrompt,
+      temperature,
+      topK,
+      targetLang
+    });
+
+    if (signal.aborted) return;
+
+    let fullText = '';
+    const stream = querySession.promptStreaming(spec.userPrompt, { signal });
+    for await (const chunk of stream) {
+      if (signal.aborted) break;
+      fullText += chunk;
+      if (fullText.length > spec.maxChars) {
+        fullText = fullText.slice(0, spec.maxChars);
+        safePortPost(port, { type: 'chunk', requestId, fullText });
+        break;
+      }
+      safePortPost(port, { type: 'chunk', requestId, fullText });
+    }
+
+    if (!signal.aborted) {
+      const { finalText, needsTranslation } = await repairLookupLanguageDriftIfNeeded({
+        fullText,
+        mode: spec.mode,
+        lengthPreset: spec.lengthPreset,
+        targetLang
+      });
+      safePortPost(port, { type: 'done', requestId, fullText: finalText, needsTranslation });
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError' || signal.aborted) {
+      safePortPost(port, { type: 'aborted', requestId });
+      return;
+    }
+    safePortPost(port, { type: 'error', requestId, message: err?.message || String(err) });
+  } finally {
+    try { querySession?.destroy?.(); } catch (e) {}
+    if (activeLookupAbort && activeLookupAbort.signal === signal) {
+      activeLookupAbort = null;
+    }
+  }
+}
+
+async function streamQuickLookupWithCustomLLM({ requestId = 0, spec, settings, temperature, port, signal }) {
+  const cleanBase = (settings.customApiUrl || 'http://localhost:11434/v1').trim().replace(/\/+$/, '');
+  const endpoint = cleanBase.endsWith('/chat/completions') ? cleanBase : `${cleanBase}/chat/completions`;
+  const headers = { 'Content-Type': 'application/json' };
+  if (settings.customApiKey && settings.customApiKey.trim()) {
+    headers['Authorization'] = `Bearer ${settings.customApiKey.trim()}`;
+  }
+
+  const payload = {
+    model: (settings.customModel || 'qwen2.5:7b').trim(),
+    messages: [
+      { role: 'system', content: spec.systemPrompt },
+      { role: 'user', content: spec.userPrompt }
+    ],
+    temperature: Math.min(2, Math.max(0, temperature)),
+    max_tokens: spec.maxTokens,
+    stream: true
+  };
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+      signal
+    });
+
+    if (!resp.ok) {
+      const errText = await resp.text().catch(() => '');
+      throw new Error(`HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+    }
+
+    const contentType = resp.headers.get('content-type') || '';
+    if (!contentType.includes('text/event-stream') || !resp.body) {
+      const data = await resp.json();
+      const fullText = (data.choices?.[0]?.message?.content || '').trim().slice(0, spec.maxChars);
+      safePortPost(port, { type: 'done', requestId, fullText });
+      return;
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let fullText = '';
+
+    while (true) {
+      if (signal.aborted) break;
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line || !line.startsWith('data:')) continue;
+        const dataStr = line.slice(5).trim();
+        if (dataStr === '[DONE]') continue;
+        try {
+          const json = JSON.parse(dataStr);
+          const delta = json.choices?.[0]?.delta?.content;
+          if (typeof delta === 'string' && delta.length > 0) {
+            fullText += delta;
+            if (fullText.length >= spec.maxChars) {
+              fullText = fullText.slice(0, spec.maxChars);
+              safePortPost(port, { type: 'chunk', requestId, fullText });
+              reader.cancel().catch(() => {});
+              safePortPost(port, { type: 'done', requestId, fullText });
+              return;
+            }
+            safePortPost(port, { type: 'chunk', requestId, fullText });
+          }
+        } catch (e) {}
+      }
+    }
+
+    if (!signal.aborted) {
+      safePortPost(port, { type: 'done', requestId, fullText });
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError' || signal.aborted) {
+      safePortPost(port, { type: 'aborted', requestId });
+      return;
+    }
+    safePortPost(port, { type: 'error', requestId, message: err?.message || String(err) });
+  } finally {
+    if (activeLookupAbort && activeLookupAbort.signal === signal) {
+      activeLookupAbort = null;
+    }
+  }
+}
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name !== 'quick-lookup-port') return;
+  activeQuickLookupPort = port;
+
+  port.onMessage.addListener(async (msg) => {
+    if (!msg) return;
+    if (msg.type === 'lookup_ready') {
+      const pending = await consumePendingQuickLookup();
+      if (pending) {
+        safePortPost(port, { type: 'incoming_query', payload: pending });
+      }
+      return;
+    }
+    if (msg.type === 'run_lookup') {
+      await executeQuickLookup({
+        requestId: msg.requestId || 0,
+        text: msg.text,
+        contextSentence: msg.contextSentence,
+        pageLang: msg.pageLang,
+        forceMode: msg.forceMode,
+        forceSourceLang: msg.forceSourceLang,
+        forceTargetLang: msg.forceTargetLang,
+        port
+      });
+      return;
+    }
+    if (msg.type === 'abort_lookup') {
+      if (activeLookupAbort) {
+        try { activeLookupAbort.abort(); } catch (e) {}
+        activeLookupAbort = null;
+      }
+    }
+  });
+
+  port.onDisconnect.addListener(() => {
+    if (activeQuickLookupPort === port) {
+      activeQuickLookupPort = null;
+    }
+    if (activeLookupAbort) {
+      try { activeLookupAbort.abort(); } catch (e) {}
+      activeLookupAbort = null;
+    }
+  });
+});

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" class="standalone-html">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Quick Lookup | Nano local translator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body class="lookup-page">
+  <div class="lookup-container">
+    <header class="lookup-header">
+      <div class="header-brand">
+        <img src="../img/icon-32.png" alt="" class="header-logo" width="22" height="22">
+        <h1 id="lookupTitle" class="app-title">Quick Lookup</h1>
+      </div>
+      <div class="lookup-header-right">
+        <span id="lookupEnginePill" class="lookup-engine-pill">Gemini Nano</span>
+        <button id="lookupCloseBtn" type="button" class="icon-btn manual-close-btn" aria-label="Close">✕</button>
+      </div>
+    </header>
+
+    <section class="section lookup-query-panel" aria-label="Query input and mode">
+      <div id="lookupTermBar" class="lookup-term-bar">
+        <div id="lookupTermDisplay" class="lookup-term-text">—</div>
+        <div class="lookup-term-actions">
+          <button id="lookupSpeakBtn" type="button" class="btn-secondary btn-compact" aria-label="Speak query text" title="Speak">🔊</button>
+        </div>
+      </div>
+
+      <div id="lookupEditorBox" class="lookup-editor-box" hidden>
+        <label for="lookupInput" class="visually-hidden">Text to look up</label>
+        <textarea id="lookupInput" class="settings-textarea" rows="3" placeholder="Paste or type a word, phrase, or paragraph..."></textarea>
+        <div class="lookup-editor-actions">
+          <button id="lookupEditorCancelBtn" type="button" class="btn-secondary btn-compact">Cancel</button>
+          <button id="lookupRunBtn" type="button" class="btn-primary btn-compact">Ask AI</button>
+        </div>
+      </div>
+
+      <div class="lookup-meta-row">
+        <div class="lookup-mode-pills" role="group" aria-label="Lookup mode">
+          <button id="lookupModeWordBtn" type="button" class="lookup-mode-btn active" aria-pressed="true">Word</button>
+          <button id="lookupModeSentenceBtn" type="button" class="lookup-mode-btn" aria-pressed="false">Breakdown</button>
+        </div>
+        <div class="lookup-lang-group">
+          <label for="lookupSourceSelect" class="visually-hidden">Source Language</label>
+          <select id="lookupSourceSelect" class="lookup-lang-select" aria-label="Source language"></select>
+          <span aria-hidden="true">→</span>
+          <label for="lookupTargetSelect" class="visually-hidden">Target Language</label>
+          <select id="lookupTargetSelect" class="lookup-lang-select" aria-label="Target language"></select>
+        </div>
+      </div>
+
+      <div id="lookupContextQuote" class="lookup-context-quote" hidden></div>
+    </section>
+
+    <section class="section lookup-result-card" aria-live="polite">
+      <div class="lookup-result-toolbar">
+        <span id="lookupStatusText" class="lookup-status-text">Ready</span>
+        <div class="manual-result-actions">
+          <button id="lookupFixLangBtn" type="button" class="btn-secondary btn-compact" hidden>Translate</button>
+          <button id="lookupStopBtn" type="button" class="btn-secondary btn-compact" hidden>Stop</button>
+          <button id="lookupRetryBtn" type="button" class="btn-secondary btn-compact" title="Regenerate">↻</button>
+          <button id="lookupCopyBtn" type="button" class="btn-secondary btn-compact">Copy</button>
+        </div>
+      </div>
+
+      <div id="lookupEmptyHint" class="lookup-empty-hint" hidden>
+        Select text on any web page and press Alt+Q, or enter/paste text above. For PDFs or outside Chrome, enable Clipboard Fallback in Settings.
+      </div>
+
+      <div id="lookupStructuredBody" class="lookup-structured-body"></div>
+    </section>
+  </div>
+
+  <script src="../shared/lookup-utils.js"></script>
+  <script src="lookup.js"></script>
+</body>
+
+</html>

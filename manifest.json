@@ -10,6 +10,9 @@
     "tts",
     "offscreen"
   ],
+  "optional_permissions": [
+    "clipboardRead"
+  ],
   "host_permissions": [
     "<all_urls>"
   ],
@@ -54,6 +57,12 @@
         "default": "Alt+S"
       },
       "description": "Screenshot OCR Translate"
+    },
+    "quick-lookup": {
+      "suggested_key": {
+        "default": "Alt+Q"
+      },
+      "description": "Quick Lookup (Word / Paragraph AI)"
     }
   },
   "content_security_policy": {
