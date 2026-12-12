@@ -69,30 +69,64 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     return true; // Keep message channel open for async response
   }
   
+  const stopCurrentAudio = () => {
+    if (window.currentAudio) {
+      try { window.currentAudio.pause(); } catch (_) {}
+      window.currentAudio = null;
+    }
+    if (window.currentAudioBlobUrl) {
+      try { URL.revokeObjectURL(window.currentAudioBlobUrl); } catch (_) {}
+      window.currentAudioBlobUrl = null;
+    }
+  };
+
   if (request.action === "play_audio") {
     (async () => {
       try {
-        if (window.currentAudio) {
-          window.currentAudio.pause();
-          window.currentAudio.removeAttribute('src');
-          window.currentAudio.load();
-          window.currentAudio = null;
+        stopCurrentAudio();
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        let blobUrl = '';
+        try {
+          const resp = await fetch(request.url, { signal: controller.signal });
+          if (!resp.ok) {
+            sendResponse({ ok: false, name: 'HttpError', error: `HTTP ${resp.status}` });
+            return;
+          }
+          const ctype = (resp.headers.get('content-type') || '').toLowerCase();
+          if (ctype && !ctype.includes('audio') && !ctype.includes('octet-stream')) {
+            sendResponse({ ok: false, name: 'InvalidContentType', error: ctype });
+            return;
+          }
+          const blob = await resp.blob();
+          if (!blob || blob.size === 0) {
+            sendResponse({ ok: false, name: 'EmptyAudio', error: 'Empty audio payload' });
+            return;
+          }
+          blobUrl = URL.createObjectURL(blob);
+        } finally {
+          clearTimeout(timer);
         }
-        const audio = new Audio(request.url);
+
+        const audio = new Audio(blobUrl);
+        window.currentAudio = audio;
+        window.currentAudioBlobUrl = blobUrl;
+        audio.onended = () => {
+          if (window.currentAudio === audio) {
+            stopCurrentAudio();
+          }
+        };
         if (typeof request.volume === 'number') {
           audio.volume = Math.max(0, Math.min(1, request.volume));
         }
         if (typeof request.rate === 'number' && request.rate > 0) {
           audio.playbackRate = Math.max(0.5, Math.min(3, request.rate));
         }
-        window.currentAudio = audio;
         await audio.play();
         sendResponse({ ok: true });
       } catch (e) {
-        if (window.currentAudio) {
-          try { window.currentAudio.pause(); } catch (_) {}
-          window.currentAudio = null;
-        }
+        stopCurrentAudio();
         sendResponse({ ok: false, name: e?.name || 'Error', error: e?.message || String(e) });
       }
     })();
@@ -100,10 +134,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
   
   if (request.action === "stop_audio") {
-    if (window.currentAudio) {
-      window.currentAudio.pause();
-      window.currentAudio = null;
-    }
+    stopCurrentAudio();
     sendResponse({ ok: true });
     return true;
   }
