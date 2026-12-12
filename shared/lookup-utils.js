@@ -119,7 +119,7 @@
     const base = (sourceLang || 'en').split('-')[0].toLowerCase();
     switch (base) {
       case 'en':
-        return 'Provide standard IPA pronunciation enclosed in slashes (e.g. /ɪɡˈzæmpəl/).';
+        return 'Provide standard American English (US) IPA pronunciation enclosed in slashes (e.g. /ˈstʌdi/).';
       case 'ja':
         return 'Provide reading strictly in Japanese Kana (Hiragana for native/kanji readings, Katakana for loanwords; no romaji).';
       case 'zh':
@@ -144,7 +144,21 @@
     return `Write every section strictly in ${targetLangName}.`;
   }
 
-  function buildQuickLookupSpec({ text, contextSentence = '', sourceLang = 'en', targetLang = 'en', mode = 'word', lengthPreset = 'standard' }) {
+  function appendDictAidLines(lines, dictAid, targetLangName) {
+    if (!dictAid || !dictAid.found) return;
+    const parts = [];
+    if (dictAid.reading) parts.push(`Verified Reading: ${dictAid.reading}`);
+    if (dictAid.pos) parts.push(`POS: ${dictAid.pos}`);
+    if (Array.isArray(dictAid.glosses) && dictAid.glosses.length > 0) {
+      parts.push(`Reference Glosses: ${dictAid.glosses.join('; ')}`);
+    }
+    if (parts.length > 0) {
+      lines.push(`Verified dictionary reference (treat as ground truth; copy Verified Reading verbatim into [READING], and translate/adapt Reference Glosses into ${targetLangName}):`);
+      lines.push(parts.join(' | '));
+    }
+  }
+
+  function buildQuickLookupSpec({ text, contextSentence = '', sourceLang = 'en', targetLang = 'en', mode = 'word', lengthPreset = 'standard', dictAid = null }) {
     const targetLangName = getTargetLangName(targetLang);
     const normSource = (sourceLang || 'en').split('-')[0].toLowerCase();
     const isConcise = lengthPreset === 'concise';
@@ -172,6 +186,7 @@
         if (contextSentence && contextSentence.trim() && contextSentence.trim() !== text.trim()) {
           lines.push(`Context: "${contextSentence.trim().slice(0, 180)}"`);
         }
+        appendDictAidLines(lines, dictAid, targetLangName);
         lines.push(`Write [POS] and [MEANING] strictly in ${targetLangName}.`);
 
         return {
@@ -204,6 +219,7 @@
       if (contextSentence && contextSentence.trim() && contextSentence.trim() !== text.trim()) {
         lines.push(`Context: "${contextSentence.trim().slice(0, 200)}"`);
       }
+      appendDictAidLines(lines, dictAid, targetLangName);
       lines.push(`Write [POS], [MEANING], and [OTHER] strictly in ${targetLangName}. Write [EXAMPLE] in ${normSource} only without translation.`);
 
       return {
@@ -327,6 +343,20 @@
     };
   }
 
+  function enforceVerifiedReading(rawText, verifiedReading) {
+    const cleanReading = (verifiedReading || '').trim();
+    const raw = (rawText || '').trim();
+    if (!cleanReading || !raw) return rawText;
+
+    if (/(\*{0,2}\[READING\]\*{0,2}|^\s*READING\s*:)/im.test(raw)) {
+      return raw.replace(
+        /^(\s*(?:\*{0,2}\[READING\]\*{0,2}|READING\s*:))[^\r\n]*/im,
+        `[READING] ${cleanReading}`
+      );
+    }
+    return `[READING] ${cleanReading}\n${raw}`;
+  }
+
   const exported = {
     TARGET_LANG_NAMES,
     getTargetLangName,
@@ -335,6 +365,7 @@
     classifyLookupMode,
     getReadingInstruction,
     stripExampleTranslation,
+    enforceVerifiedReading,
     buildQuickLookupSpec,
     parseStructuredLookup
   };

@@ -154,6 +154,8 @@ let currentState = {
   mode: 'word',
   lengthPreset: 'standard',
   engine: 'nano',
+  dictSource: '',
+  verifiedReading: '',
   rawOutput: '',
   streaming: false
 };
@@ -304,6 +306,18 @@ function renderStructuredOutput(rawText, mode) {
         rChip.className = 'lookup-reading-chip';
         rChip.textContent = s.READING;
         chipsRow.appendChild(rChip);
+        if (currentState.verifiedReading) {
+          const dChip = document.createElement('span');
+          dChip.className = 'lookup-dict-badge';
+          const src = currentState.dictSource || '';
+          dChip.textContent = src.includes('jisho')
+            ? '✓ Jisho'
+            : (src.includes('jmdict')
+              ? '✓ JMdict'
+              : (src.includes('us') || src.includes('ipa') ? '✓ US Dict' : '✓ Dict'));
+          dChip.title = `Verified via dictionary (${src})`;
+          chipsRow.appendChild(dChip);
+        }
       }
       if (hasPos) {
         const pChip = document.createElement('span');
@@ -493,6 +507,8 @@ function ensureLookupPort(notifyReady = false) {
       currentState.mode = m.mode || 'word';
       currentState.lengthPreset = m.lengthPreset || 'standard';
       currentState.engine = m.engine || 'nano';
+      currentState.dictSource = m.dictSource || '';
+      currentState.verifiedReading = m.verifiedReading || '';
 
       setModeButtons(currentState.mode);
       setSourceSelectValue(currentState.sourceLang);
@@ -597,6 +613,8 @@ function startLookupQuery({ text, contextSentence = '', pageLang = '', forceMode
     setSourceSelectValue(forceSourceLang);
   }
   currentState.forceTargetLang = forceTargetLang || null;
+  currentState.dictSource = '';
+  currentState.verifiedReading = '';
   currentState.rawOutput = '';
 
   if (lookupTermDisplay) {

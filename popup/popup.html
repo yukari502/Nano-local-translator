@@ -559,6 +559,64 @@
                     <button id="resetNanoParamsBtn" type="button" class="btn-secondary btn-compact" data-i18n="resetDefaultsBtn">Reset Defaults</button>
                   </div>
                 </div>
+
+                <!-- Dictionary Calibration & Offline Aid -->
+                <div id="quickLookupDictPanel" class="sub-card">
+                  <div class="nano-status-row">
+                    <span class="sub-card-title" data-i18n="dictAidSectionTitle">Dictionary Reading Aid</span>
+                    <button id="showQuickLookupIntroBtn" type="button" class="link-btn" data-i18n="experimentalNoticeBtn">Experimental Notice</button>
+                  </div>
+
+                  <div class="field field-row">
+                    <div class="field-label-with-info">
+                      <label for="quickLookupOnlineDictSwitch" data-i18n="onlineDictVerifyLabel">Online Dictionary API (US IPA / Kana)</label>
+                      <button
+                        type="button"
+                        class="info-btn"
+                        popovertarget="onlineDictVerifyPopover"
+                        aria-label="Online dictionary API details"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                      </button>
+                      <div id="onlineDictVerifyPopover" popover="auto" class="info-popover" data-i18n="onlineDictVerifyTooltip">
+                        Off by default (no API key needed). Queries free public APIs (Free Dictionary API / Datamuse prioritizing US English IPA, and Jisho for Japanese Kana) only for single words to fix AI reading errors.
+                      </div>
+                    </div>
+                    <label class="switch">
+                      <input type="checkbox" id="quickLookupOnlineDictSwitch">
+                      <span class="slider round" aria-hidden="true"></span>
+                    </label>
+                  </div>
+
+                  <div class="offline-dict-group">
+                    <div class="offline-dict-row">
+                      <div class="offline-dict-info">
+                        <span class="offline-dict-name" data-i18n="offlineDictEnLabel">Offline English US IPA</span>
+                        <span class="offline-dict-meta" id="offlineDictEnStatus" data-i18n="offlineDictEnMeta">Not downloaded (~2.6 MB · ~125k US words)</span>
+                      </div>
+                      <div class="offline-dict-actions">
+                        <button id="offlineDictEnDownloadBtn" type="button" class="btn-secondary btn-compact" data-i18n="downloadBtn">Download</button>
+                        <button id="offlineDictEnDeleteBtn" type="button" class="btn-secondary btn-compact" hidden data-i18n="deleteBtn">Delete</button>
+                      </div>
+                    </div>
+
+                    <div class="offline-dict-row">
+                      <div class="offline-dict-info">
+                        <span class="offline-dict-name" data-i18n="offlineDictJaLabel">Offline Japanese (JMdict Common)</span>
+                        <span class="offline-dict-meta" id="offlineDictJaStatus" data-i18n="offlineDictJaMeta">Not downloaded (~1.5 MB · ~22k Kana + glosses)</span>
+                      </div>
+                      <div class="offline-dict-actions">
+                        <button id="offlineDictJaDownloadBtn" type="button" class="btn-secondary btn-compact" data-i18n="downloadBtn">Download</button>
+                        <button id="offlineDictJaDeleteBtn" type="button" class="btn-secondary btn-compact" hidden data-i18n="deleteBtn">Delete</button>
+                      </div>
+                    </div>
+
+                    <div id="offlineDictDownloadContainer" class="download-container" hidden>
+                      <label for="offlineDictProgressBar" id="offlineDictDownloadText" class="download-text">Downloading dictionary... 0%</label>
+                      <progress id="offlineDictProgressBar" class="download-progress" value="0" max="100"></progress>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </details>
@@ -777,6 +835,66 @@
         <div class="modal-actions">
           <button id="nanoCancelDownloadBtn" type="button" class="btn-secondary" autofocus data-i18n="warningCancel">Cancel</button>
           <button id="nanoConfirmDownloadBtn" type="button" class="btn-primary" data-i18n="nanoModalConfirm">Download Now</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- First-Time Quick Lookup Experimental Disclosure Modal -->
+    <dialog id="quickLookupIntroModal" class="modal-dialog" closedby="any" aria-labelledby="quickLookupIntroTitle">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h1 id="quickLookupIntroTitle" class="modal-title" data-i18n="qlIntroTitle">Experimental: Quick Lookup (Alt+Q)</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close">✕</button>
+          </form>
+        </header>
+        <ul class="modal-points">
+          <li class="modal-point modal-point-safe">
+            <strong class="text-accent" data-i18n="qlIntroWordTag">1. Instant Word Lookup:</strong>
+            <span data-i18n="qlIntroWordDesc">Select a word or short phrase and press Alt+Q to get reading/pronunciation (US IPA, Japanese Kana, Pinyin), part of speech, context-aware meanings, examples, and voice playback.</span>
+          </li>
+          <li class="modal-point modal-point-safe">
+            <strong class="text-accent" data-i18n="qlIntroSentenceTag">2. Paragraph &amp; Sentence Breakdown:</strong>
+            <span data-i18n="qlIntroSentenceDesc">Select a sentence or paragraph to get a quick summary, key grammar/structural points, and extracted vocabulary terms.</span>
+          </li>
+          <li class="modal-point modal-point-safe">
+            <strong class="text-accent" data-i18n="qlIntroExtraTag">3. Flexible Window &amp; Local Engines:</strong>
+            <span data-i18n="qlIntroExtraDesc">Supports free source/target language switching, Concise/Standard modes, optional clipboard fallback for PDFs/external apps, and local Gemini Nano or Custom LLM.</span>
+          </li>
+          <li class="modal-point modal-point-warn">
+            <strong class="text-emphasis" data-i18n="qlIntroLimitTag">Experimental Limitations (High Hallucination Risk):</strong>
+            <span data-i18n="qlIntroLimitDesc">Compact local models (2B–3B) have a relatively high hallucination rate—especially for Japanese Kanji Kana readings, English IPA stress, and rare words. Enable Online Dictionary Calibration (OFF by default, no key) or download Offline Dictionary Aid packs below to improve accuracy.</span>
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button id="qlIntroCancelBtn" type="button" class="btn-secondary" autofocus data-i18n="warningCancel">Cancel</button>
+          <button id="qlIntroConfirmBtn" type="button" class="btn-primary" data-i18n="warningConfirm">I Understand &amp; Enable</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Online Public Dictionary API Consent Modal -->
+    <dialog id="onlineDictConsentModal" class="modal-dialog" closedby="any" aria-labelledby="onlineDictConsentTitle">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h1 id="onlineDictConsentTitle" class="modal-title" data-i18n="onlineDictModalTitle">Enable Online Dictionary Aid?</h1>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close">✕</button>
+          </form>
+        </header>
+        <ul class="modal-points">
+          <li class="modal-point modal-point-safe">
+            <strong class="text-accent" data-i18n="onlineDictModalFreeTag">Free Public APIs (No Key Required):</strong>
+            <span data-i18n="onlineDictModalFreeDesc">Uses Free Dictionary API / Datamuse (prioritizing US English IPA) and Jisho (Japanese Kana) in Word mode without requiring an API key.</span>
+          </li>
+          <li class="modal-point modal-point-warn">
+            <strong class="text-emphasis" data-i18n="onlineDictModalPrivacyTag">Network Request Notice:</strong>
+            <span data-i18n="onlineDictModalPrivacyDesc">Only the single looked-up word is sent to these public dictionary APIs (sentences and context stay local). Requests permission dynamically when enabled.</span>
+          </li>
+        </ul>
+        <div class="modal-actions">
+          <button id="onlineDictCancelBtn" type="button" class="btn-secondary" autofocus data-i18n="warningCancel">Cancel</button>
+          <button id="onlineDictConfirmBtn" type="button" class="btn-primary" data-i18n="warningConfirm">Enable</button>
         </div>
       </div>
     </dialog>

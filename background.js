@@ -1,5 +1,7 @@
 // Background Service Worker — 调用 Chrome Translator API & Gemini Nano Quick Lookup
-importScripts('shared/lookup-utils.js');
+importScripts('shared/lookup-utils.js', 'shared/dict-store.js');
+
+let activeOfflineDictDownload = null;
 
 // Clean up any legacy persistent cache in storage
 chrome.storage.local.remove(['persistentTranslationCache', 'useCache']).catch(() => {});
@@ -71,6 +73,57 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     readClipboardViaOffscreen()
       .then(res => sendResponse(res))
       .catch(err => sendResponse({ ok: false, text: '', error: err?.message || String(err) }));
+    return true;
+  }
+  if (request.type === 'getOfflineDictStatus') {
+    QuickLookupDictStore.getOfflineDictMeta()
+      .then(meta => sendResponse({ ok: true, meta, activeDownload: activeOfflineDictDownload }))
+      .catch(err => sendResponse({ ok: false, error: err?.message || String(err) }));
+    return true;
+  }
+  if (request.type === 'downloadOfflineDict') {
+    const packId = request.packId;
+    if (activeOfflineDictDownload) {
+      sendResponse({ ok: false, error: 'Another dictionary download is already in progress.' });
+      return true;
+    }
+    activeOfflineDictDownload = { packId, percent: 0, stage: 'starting' };
+    QuickLookupDictStore.downloadOfflineDictPack(packId, (progress) => {
+      activeOfflineDictDownload = { packId, percent: progress.percent || 0, stage: progress.stage || 'downloading' };
+      chrome.runtime.sendMessage({
+        type: 'offlineDictProgress',
+        packId,
+        percent: activeOfflineDictDownload.percent,
+        stage: activeOfflineDictDownload.stage
+      }).catch(() => {});
+    })
+      .then((meta) => {
+        activeOfflineDictDownload = null;
+        chrome.runtime.sendMessage({
+          type: 'offlineDictProgress',
+          packId,
+          percent: 100,
+          stage: 'done',
+          meta
+        }).catch(() => {});
+        sendResponse({ ok: true, meta });
+      })
+      .catch((err) => {
+        activeOfflineDictDownload = null;
+        chrome.runtime.sendMessage({
+          type: 'offlineDictProgress',
+          packId,
+          stage: 'error',
+          error: err?.message || String(err)
+        }).catch(() => {});
+        sendResponse({ ok: false, error: err?.message || String(err) });
+      });
+    return true;
+  }
+  if (request.type === 'clearOfflineDict') {
+    QuickLookupDictStore.clearOfflineDictPack(request.packId || 'all')
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message || String(err) }));
     return true;
   }
   if (request.type === 'checkApi') {
@@ -909,28 +962,46 @@ async function handleTranslateText(text) {
 
 async function handleSpeak({ text, lang }) {
   try {
+    const trimmed = (text || '').trim();
+    if (!trimmed) return { ok: false, error: 'Empty text' };
+
     chrome.tts.stop();
-    
+    chrome.runtime.sendMessage({ action: 'stop_audio' }).catch(() => {});
+
     const data = await chrome.storage.local.get(['ttsVoice', 'ttsRate', 'ttsPitch', 'ttsVolume']);
-    const options = {
-      rate: data.ttsRate !== undefined ? data.ttsRate : 1.0,
-      pitch: data.ttsPitch !== undefined ? data.ttsPitch : 1.0,
-      volume: data.ttsVolume !== undefined ? data.ttsVolume : 1.0
+    const rate = data.ttsRate !== undefined ? data.ttsRate : 1.0;
+    const pitch = data.ttsPitch !== undefined ? data.ttsPitch : 1.0;
+    const volume = data.ttsVolume !== undefined ? data.ttsVolume : 1.0;
+    const ttsLang = lang === 'zh-Hant' ? 'zh-TW' : (lang || '');
+
+    const speakViaChromeTts = () => {
+      const options = { rate, pitch, volume };
+      if (ttsLang) options.lang = ttsLang;
+      if (data.ttsVoice) options.voiceName = data.ttsVoice;
+      chrome.tts.speak(trimmed, options);
     };
-    
-    if (data.ttsVoice) {
-      options.voiceName = data.ttsVoice;
-      chrome.tts.speak(text, options);
-    } else {
-      // Default to Google Translate TTS API via offscreen document
-      await setupOffscreenDocument();
-      const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=${lang}&client=tw-ob`;
-      chrome.runtime.sendMessage({ action: 'play_audio', url: url }).catch(() => {});
+
+    if (data.ttsVoice || trimmed.length > 180) {
+      speakViaChromeTts();
+      return { ok: true };
+    }
+
+    // Try Google Translate TTS via offscreen first; silently fall back to chrome.tts on network/length/codec failure
+    await setupOffscreenDocument();
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(trimmed)}&tl=${encodeURIComponent(ttsLang || 'en')}&client=tw-ob`;
+    const playRes = await chrome.runtime.sendMessage({
+      action: 'play_audio',
+      url,
+      volume,
+      rate
+    }).catch(() => null);
+
+    if (!playRes?.ok && playRes?.name !== 'AbortError') {
+      speakViaChromeTts();
     }
 
     return { ok: true };
   } catch (err) {
-    console.error('handleSpeak error:', err);
     return { ok: false, error: err.message || String(err) };
   }
 }
@@ -1192,6 +1263,7 @@ async function executeQuickLookup({ requestId = 0, text, contextSentence = '', p
     'quickLookupTargetLang',
     'quickLookupEngine',
     'quickLookupLength',
+    'quickLookupOnlineDict',
     'nanoTemperature',
     'nanoTopK',
     'customApiUrl',
@@ -1219,13 +1291,23 @@ async function executeQuickLookup({ requestId = 0, text, contextSentence = '', p
     ? forceMode
     : QuickLookupUtils.classifyLookupMode(trimmed, sourceLang);
 
+  let dictAid = null;
+  if (mode === 'word') {
+    dictAid = await QuickLookupDictStore.resolveWordDictionaryAid({
+      word: trimmed,
+      sourceLang,
+      allowOnline: settings.quickLookupOnlineDict === true
+    });
+  }
+
   const spec = QuickLookupUtils.buildQuickLookupSpec({
     text: trimmed,
     contextSentence,
     sourceLang,
     targetLang,
     mode,
-    lengthPreset
+    lengthPreset,
+    dictAid
   });
 
   safePortPost(port, {
@@ -1240,14 +1322,16 @@ async function executeQuickLookup({ requestId = 0, text, contextSentence = '', p
       mode,
       engine,
       lengthPreset,
+      dictSource: dictAid?.source || '',
+      verifiedReading: dictAid?.reading || '',
       modelLabel: engine === 'custom' ? (settings.customModel || 'Custom LLM') : 'Gemini Nano'
     }
   });
 
   if (engine === 'custom') {
-    await streamQuickLookupWithCustomLLM({ requestId, spec, settings, temperature, port, signal });
+    await streamQuickLookupWithCustomLLM({ requestId, spec, settings, temperature, dictAid, port, signal });
   } else {
-    await streamQuickLookupWithNano({ requestId, spec, sourceLang, targetLang, temperature, topK, port, signal });
+    await streamQuickLookupWithNano({ requestId, spec, sourceLang, targetLang, temperature, topK, dictAid, port, signal });
   }
 }
 
@@ -1356,7 +1440,7 @@ async function repairLookupLanguageDriftIfNeeded({ fullText, mode, lengthPreset,
   return { finalText: rebuilt, needsTranslation: unresolvedDrift };
 }
 
-async function streamQuickLookupWithNano({ requestId = 0, spec, sourceLang, targetLang, temperature, topK, port, signal }) {
+async function streamQuickLookupWithNano({ requestId = 0, spec, sourceLang, targetLang, temperature, topK, dictAid = null, port, signal }) {
   let querySession = null;
   try {
     // Fresh isolated session per query so prior context never leaks
@@ -1369,6 +1453,12 @@ async function streamQuickLookupWithNano({ requestId = 0, spec, sourceLang, targ
 
     if (signal.aborted) return;
 
+    const patchStreamReading = (raw) => (
+      dictAid?.reading && /\r?\n/.test(raw)
+        ? QuickLookupUtils.enforceVerifiedReading(raw, dictAid.reading)
+        : raw
+    );
+
     let fullText = '';
     const stream = querySession.promptStreaming(spec.userPrompt, { signal });
     for await (const chunk of stream) {
@@ -1376,19 +1466,22 @@ async function streamQuickLookupWithNano({ requestId = 0, spec, sourceLang, targ
       fullText += chunk;
       if (fullText.length > spec.maxChars) {
         fullText = fullText.slice(0, spec.maxChars);
-        safePortPost(port, { type: 'chunk', requestId, fullText });
+        safePortPost(port, { type: 'chunk', requestId, fullText: patchStreamReading(fullText) });
         break;
       }
-      safePortPost(port, { type: 'chunk', requestId, fullText });
+      safePortPost(port, { type: 'chunk', requestId, fullText: patchStreamReading(fullText) });
     }
 
     if (!signal.aborted) {
-      const { finalText, needsTranslation } = await repairLookupLanguageDriftIfNeeded({
+      let { finalText, needsTranslation } = await repairLookupLanguageDriftIfNeeded({
         fullText,
         mode: spec.mode,
         lengthPreset: spec.lengthPreset,
         targetLang
       });
+      if (dictAid?.reading && spec.mode === 'word') {
+        finalText = QuickLookupUtils.enforceVerifiedReading(finalText, dictAid.reading);
+      }
       safePortPost(port, { type: 'done', requestId, fullText: finalText, needsTranslation });
     }
   } catch (err) {
@@ -1405,7 +1498,17 @@ async function streamQuickLookupWithNano({ requestId = 0, spec, sourceLang, targ
   }
 }
 
-async function streamQuickLookupWithCustomLLM({ requestId = 0, spec, settings, temperature, port, signal }) {
+async function streamQuickLookupWithCustomLLM({ requestId = 0, spec, settings, temperature, dictAid = null, port, signal }) {
+  const finalizeCustomText = (raw) => (
+    dictAid?.reading && spec.mode === 'word'
+      ? QuickLookupUtils.enforceVerifiedReading(raw, dictAid.reading)
+      : raw
+  );
+  const patchStreamReading = (raw) => (
+    dictAid?.reading && spec.mode === 'word' && /\r?\n/.test(raw)
+      ? QuickLookupUtils.enforceVerifiedReading(raw, dictAid.reading)
+      : raw
+  );
   const cleanBase = (settings.customApiUrl || 'http://localhost:11434/v1').trim().replace(/\/+$/, '');
   const endpoint = cleanBase.endsWith('/chat/completions') ? cleanBase : `${cleanBase}/chat/completions`;
   const headers = { 'Content-Type': 'application/json' };
@@ -1440,7 +1543,7 @@ async function streamQuickLookupWithCustomLLM({ requestId = 0, spec, settings, t
     const contentType = resp.headers.get('content-type') || '';
     if (!contentType.includes('text/event-stream') || !resp.body) {
       const data = await resp.json();
-      const fullText = (data.choices?.[0]?.message?.content || '').trim().slice(0, spec.maxChars);
+      const fullText = finalizeCustomText((data.choices?.[0]?.message?.content || '').trim().slice(0, spec.maxChars));
       safePortPost(port, { type: 'done', requestId, fullText });
       return;
     }
@@ -1469,20 +1572,20 @@ async function streamQuickLookupWithCustomLLM({ requestId = 0, spec, settings, t
           if (typeof delta === 'string' && delta.length > 0) {
             fullText += delta;
             if (fullText.length >= spec.maxChars) {
-              fullText = fullText.slice(0, spec.maxChars);
+              fullText = finalizeCustomText(fullText.slice(0, spec.maxChars));
               safePortPost(port, { type: 'chunk', requestId, fullText });
               reader.cancel().catch(() => {});
               safePortPost(port, { type: 'done', requestId, fullText });
               return;
             }
-            safePortPost(port, { type: 'chunk', requestId, fullText });
+            safePortPost(port, { type: 'chunk', requestId, fullText: patchStreamReading(fullText) });
           }
         } catch (e) {}
       }
     }
 
     if (!signal.aborted) {
-      safePortPost(port, { type: 'done', requestId, fullText });
+      safePortPost(port, { type: 'done', requestId, fullText: finalizeCustomText(fullText) });
     }
   } catch (err) {
     if (err?.name === 'AbortError' || signal.aborted) {

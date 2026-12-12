@@ -101,7 +101,31 @@ const I18N = {
     nanoModalSizeDesc: "Chrome manages a one-time local download of Gemini Nano (actual size varies by platform and compression).",
     nanoModalPrivacyTag: "100% On-Device:",
     nanoModalPrivacyDesc: "Once downloaded, quick word definitions and sentence breakdowns run locally without sending selected text to external servers.",
-    nanoModalConfirm: "Download Now"
+    nanoModalConfirm: "Download Now",
+    dictAidSectionTitle: "Dictionary Reading Aid",
+    experimentalNoticeBtn: "Experimental Notice",
+    onlineDictVerifyLabel: "Online Dictionary API (US IPA / Kana)",
+    onlineDictVerifyTooltip: "Off by default (no API key needed). Queries free public APIs (Free Dictionary API / Datamuse prioritizing US English IPA, and Jisho for Japanese Kana) only for single words to fix AI reading errors.",
+    offlineDictEnLabel: "Offline English US IPA",
+    offlineDictEnMeta: "Not downloaded (~2.6 MB · ~125k US words)",
+    offlineDictJaLabel: "Offline Japanese (JMdict Common)",
+    offlineDictJaMeta: "Not downloaded (~1.5 MB · ~22k Kana + glosses)",
+    downloadBtn: "Download",
+    deleteBtn: "Delete",
+    qlIntroTitle: "Experimental: Quick Lookup (Alt+Q)",
+    qlIntroWordTag: "1. Instant Word Lookup:",
+    qlIntroWordDesc: "Select a word or short phrase and press Alt+Q to get reading/pronunciation (US IPA, Japanese Kana, Pinyin), part of speech, context-aware meanings, examples, and voice playback.",
+    qlIntroSentenceTag: "2. Paragraph & Sentence Breakdown:",
+    qlIntroSentenceDesc: "Select a sentence or paragraph to get a quick summary, key grammar/structural points, and extracted vocabulary terms.",
+    qlIntroExtraTag: "3. Flexible Window & Local Engines:",
+    qlIntroExtraDesc: "Supports free source/target language switching, Concise/Standard modes, optional clipboard fallback for PDFs/external apps, and local Gemini Nano or Custom LLM.",
+    qlIntroLimitTag: "Experimental Limitations (High Hallucination Risk):",
+    qlIntroLimitDesc: "Compact local models (2B–3B) have a relatively high hallucination rate—especially for Japanese Kanji Kana readings, English IPA stress, and rare words. Enable Online Dictionary Calibration (OFF by default, no key) or download Offline Dictionary Aid packs below to improve accuracy.",
+    onlineDictModalTitle: "Enable Online Dictionary Aid?",
+    onlineDictModalFreeTag: "Free Public APIs (No Key Required):",
+    onlineDictModalFreeDesc: "Uses Free Dictionary API / Datamuse (prioritizing US English IPA) and Jisho (Japanese Kana) in Word mode without requiring an API key.",
+    onlineDictModalPrivacyTag: "Network Request Notice:",
+    onlineDictModalPrivacyDesc: "Only the single looked-up word is sent to these public dictionary APIs (sentences and context stay local). Requests permission dynamically when enabled."
   },
   zh: {
     appTitle: "Nano local translator",
@@ -190,7 +214,31 @@ const I18N = {
     nanoModalSizeDesc: "首次启用需由 Chrome 后台下载本地大模型文件（具体体积因平台与压缩格式而异），仅需下载一次。",
     nanoModalPrivacyTag: "100% 本地推理：",
     nanoModalPrivacyDesc: "下载完成后，单词查询与段落拆解全部在本机完成，不会上传到外部服务器。",
-    nanoModalConfirm: "确认下载"
+    nanoModalConfirm: "确认下载",
+    dictAidSectionTitle: "词典读音与释义辅助",
+    experimentalNoticeBtn: "实验性说明",
+    onlineDictVerifyLabel: "在线词典校准 (优先美音 IPA / 假名)",
+    onlineDictVerifyTooltip: "默认关闭（免 API Key 公共接口）。仅在查词模式将单个单词发给 Free Dictionary API / Datamuse（优先美音 IPA）或 Jisho（日语假名）以纠正 AI 读音错误。",
+    offlineDictEnLabel: "离线英语美音音标库",
+    offlineDictEnMeta: "未下载（约 2.6 MB · ~12.5 万美音词条）",
+    offlineDictJaLabel: "离线日语常用词典 (JMdict)",
+    offlineDictJaMeta: "未下载（约 1.5 MB · ~2.2 万假名与基础释义）",
+    downloadBtn: "下载",
+    deleteBtn: "删除",
+    qlIntroTitle: "实验性功能说明：快速询问 (Alt+Q)",
+    qlIntroWordTag: "1. 划词瞬时查词：",
+    qlIntroWordDesc: "选中单词或短语后按 Alt+Q，可查看读法（美音 IPA 音标、日语假名、拼音）、词性、结合页面上下文的释义、其他义项、例句及一键朗读。",
+    qlIntroSentenceTag: "2. 长句与段落拆解：",
+    qlIntroSentenceDesc: "选中句子或段落后按 Alt+Q，自动提炼核心摘要、拆解句法结构与要点，并列出重点词汇。",
+    qlIntroExtraTag: "3. 轻量窗口与双引擎：",
+    qlIntroExtraDesc: "支持自由切换源/目标语言、精简/标准输出预设、PDF 或跨应用剪贴板兜底读取，可选择本地 Gemini Nano 或 Custom LLM。",
+    qlIntroLimitTag: "实验性缺点（目前幻觉率较高）：",
+    qlIntroLimitDesc: "受限于端侧小模型（2B–3B）容量，目前幻觉与不准确率较高——尤其是日语汉字假名读音、英语音标重音与生僻词义容易出错。建议按需在下方开启“在线词典校准”（免 Key、默认关闭）或下载“离线辅助词典”以提升准确率。",
+    onlineDictModalTitle: "开启在线公共词典校准？",
+    onlineDictModalFreeTag: "免 Key 公共接口：",
+    onlineDictModalFreeDesc: "接入免费的 Free Dictionary API / Datamuse（优先美音 IPA）与 Jisho（日语假名），无需注册或填写任何 API Key。",
+    onlineDictModalPrivacyTag: "隐私与权限说明：",
+    onlineDictModalPrivacyDesc: "仅会在单词查询模式下将当前查询的单个词发送给公开词典接口（整段文字与页面上下文仍 100% 留在本机），确认后将动态检查/申请接口权限。"
   },
   'zh-Hant': {
     appTitle: "Nano local translator",
@@ -279,7 +327,31 @@ const I18N = {
     nanoModalSizeDesc: "首次啟用需由 Chrome 下載本地大模型檔案（實際體積因平台而異），僅需下載一次。",
     nanoModalPrivacyTag: "100% 本地推理：",
     nanoModalPrivacyDesc: "下載完成後，單詞查詢與段落拆解全部在本機完成，不傳送至外部伺服器。",
-    nanoModalConfirm: "確認下載"
+    nanoModalConfirm: "確認下載",
+    dictAidSectionTitle: "詞典讀音與釋義輔助",
+    experimentalNoticeBtn: "實驗性說明",
+    onlineDictVerifyLabel: "線上詞典校準 (優先美音 IPA / 假名)",
+    onlineDictVerifyTooltip: "預設關閉（免 API Key 公共介面）。僅在查詞模式將單詞發給 Free Dictionary API / Datamuse（優先美音 IPA）或 Jisho（日語假名）以修正 AI 讀音錯誤。",
+    offlineDictEnLabel: "離線英語美音音標庫",
+    offlineDictEnMeta: "未下載（約 2.6 MB · ~12.5 萬美音詞條）",
+    offlineDictJaLabel: "離線日語常用詞典 (JMdict)",
+    offlineDictJaMeta: "未下載（約 1.5 MB · ~2.2 萬假名與基礎釋義）",
+    downloadBtn: "下載",
+    deleteBtn: "刪除",
+    qlIntroTitle: "實驗性功能說明：快速詢問 (Alt+Q)",
+    qlIntroWordTag: "1. 劃詞瞬時查詞：",
+    qlIntroWordDesc: "選中單詞或片語後按 Alt+Q，可查看讀法（美音 IPA 音標、日語假名、拼音）、詞性、結合上下文的釋義、其他含義、例句及一鍵朗讀。",
+    qlIntroSentenceTag: "2. 長句與段落拆解：",
+    qlIntroSentenceDesc: "選中句子或段落後按 Alt+Q，自動提煉核心摘要、拆解句法結構與要點，並列出重點詞彙。",
+    qlIntroExtraTag: "3. 輕量視窗與雙引擎：",
+    qlIntroExtraDesc: "支援自由切換來源/目標語言、精簡/標準輸出預設、PDF 或跨應用剪貼簿讀取，可選擇本地 Gemini Nano 或 Custom LLM。",
+    qlIntroLimitTag: "實驗性缺點（目前幻覺率較高）：",
+    qlIntroLimitDesc: "受限於端側小模型（2B–3B）容量，目前幻覺與不準確率較高——尤其是日語漢字假名讀音、英語音標重音與生僻詞義容易出錯。建議按需在下方開啟「線上詞典校準」（免 Key、預設關閉）或下載「離線輔助詞典」以提升準確率。",
+    onlineDictModalTitle: "開啟線上公共詞典校準？",
+    onlineDictModalFreeTag: "免 Key 公共介面：",
+    onlineDictModalFreeDesc: "接入免費的 Free Dictionary API / Datamuse（優先美音 IPA）與 Jisho（日語假名），無需註冊或填寫任何 API Key。",
+    onlineDictModalPrivacyTag: "隱私與權限說明：",
+    onlineDictModalPrivacyDesc: "僅會在單詞查詢模式下將當前查詢的單詞發送給公開詞典介面（整段文字與頁面上下文仍 100% 留在本機），確認後將動態檢查/申請介面權限。"
   },
   ja: {
     appTitle: "Nano local translator",
@@ -600,6 +672,23 @@ const resetNanoParamsBtn = $('resetNanoParamsBtn');
 const nanoDownloadModal = $('nanoDownloadModal');
 const nanoCancelDownloadBtn = $('nanoCancelDownloadBtn');
 const nanoConfirmDownloadBtn = $('nanoConfirmDownloadBtn');
+const quickLookupOnlineDictSwitch = $('quickLookupOnlineDictSwitch');
+const showQuickLookupIntroBtn = $('showQuickLookupIntroBtn');
+const offlineDictEnStatus = $('offlineDictEnStatus');
+const offlineDictEnDownloadBtn = $('offlineDictEnDownloadBtn');
+const offlineDictEnDeleteBtn = $('offlineDictEnDeleteBtn');
+const offlineDictJaStatus = $('offlineDictJaStatus');
+const offlineDictJaDownloadBtn = $('offlineDictJaDownloadBtn');
+const offlineDictJaDeleteBtn = $('offlineDictJaDeleteBtn');
+const offlineDictDownloadContainer = $('offlineDictDownloadContainer');
+const offlineDictProgressBar = $('offlineDictProgressBar');
+const offlineDictDownloadText = $('offlineDictDownloadText');
+const quickLookupIntroModal = $('quickLookupIntroModal');
+const qlIntroCancelBtn = $('qlIntroCancelBtn');
+const qlIntroConfirmBtn = $('qlIntroConfirmBtn');
+const onlineDictConsentModal = $('onlineDictConsentModal');
+const onlineDictCancelBtn = $('onlineDictCancelBtn');
+const onlineDictConfirmBtn = $('onlineDictConfirmBtn');
 
 let nanoModelLimits = { defaultTemp: 0.3, maxTemp: 2.0, defaultTopK: 3, maxTopK: 128 };
 let nanoStatusPollTimer = null;
@@ -685,7 +774,7 @@ async function init() {
     'ttsVoice', 'ttsRate', 'ttsPitch', 'ttsVolume',
     'translationEngine', 'customApiUrl', 'customModel', 'customApiKey', 'customConcurrency', 'customChunkSize', 'customPrompt', 'hideCustomModelWarning',
     's2tTriggerMode', 'showReaderCapsule', 'useMemoryCache', 'excludedDomains',
-    'quickLookupFeatureEnabled', 'quickLookupActive', 'quickLookupClipboard', 'quickLookupEngine', 'quickLookupLength', 'nanoTemperature', 'nanoTopK'
+    'quickLookupFeatureEnabled', 'quickLookupActive', 'quickLookupClipboard', 'quickLookupEngine', 'quickLookupLength', 'nanoTemperature', 'nanoTopK', 'quickLookupIntroAck', 'quickLookupOnlineDict'
   ]);
   
   if (saved.totalTranslates) {
@@ -832,8 +921,12 @@ async function init() {
     } catch (e) {}
     quickLookupClipboardSwitch.checked = Boolean(saved.quickLookupClipboard && hasClipPerm);
   }
+  if (quickLookupOnlineDictSwitch) {
+    quickLookupOnlineDictSwitch.checked = saved.quickLookupOnlineDict === true;
+  }
 
   await refreshNanoStatus();
+  await refreshOfflineDictStatus();
 
   await refreshStatus();
 
@@ -1115,13 +1208,189 @@ async function init() {
   }
 
   // Quick Lookup settings listeners
+  let introOpenedManually = false;
+
   if (quickLookupFeatureEnabledSwitch) {
     quickLookupFeatureEnabledSwitch.addEventListener('change', async (e) => {
       const enabled = e.target.checked;
+      if (enabled) {
+        const ackData = await chrome.storage.local.get(['quickLookupIntroAck']);
+        if (!ackData.quickLookupIntroAck && quickLookupIntroModal) {
+          introOpenedManually = false;
+          quickLookupIntroModal.showModal();
+          return;
+        }
+      }
       await chrome.storage.local.set({ quickLookupFeatureEnabled: enabled });
       syncQuickLookupVisibility(enabled);
     });
   }
+
+  if (showQuickLookupIntroBtn && quickLookupIntroModal) {
+    showQuickLookupIntroBtn.addEventListener('click', () => {
+      introOpenedManually = true;
+      quickLookupIntroModal.showModal();
+    });
+  }
+
+  const cancelQuickLookupIntro = async () => {
+    if (!introOpenedManually && quickLookupFeatureEnabledSwitch) {
+      quickLookupFeatureEnabledSwitch.checked = false;
+      await chrome.storage.local.set({ quickLookupFeatureEnabled: false });
+      syncQuickLookupVisibility(false);
+    }
+  };
+
+  if (quickLookupIntroModal) {
+    quickLookupIntroModal.addEventListener('cancel', cancelQuickLookupIntro);
+  }
+  if (qlIntroCancelBtn) {
+    qlIntroCancelBtn.addEventListener('click', async () => {
+      if (quickLookupIntroModal?.open) quickLookupIntroModal.close();
+      await cancelQuickLookupIntro();
+    });
+  }
+  if (qlIntroConfirmBtn) {
+    qlIntroConfirmBtn.addEventListener('click', async () => {
+      if (quickLookupIntroModal?.open) quickLookupIntroModal.close();
+      if (!introOpenedManually && quickLookupFeatureEnabledSwitch) {
+        quickLookupFeatureEnabledSwitch.checked = true;
+        await chrome.storage.local.set({ quickLookupIntroAck: true, quickLookupFeatureEnabled: true });
+        syncQuickLookupVisibility(true);
+      } else {
+        await chrome.storage.local.set({ quickLookupIntroAck: true });
+      }
+    });
+  }
+
+  if (quickLookupOnlineDictSwitch) {
+    quickLookupOnlineDictSwitch.addEventListener('change', async (e) => {
+      const wantEnable = e.target.checked;
+      if (wantEnable) {
+        if (onlineDictConsentModal) {
+          onlineDictConsentModal.showModal();
+          return;
+        }
+        await chrome.storage.local.set({ quickLookupOnlineDict: true });
+      } else {
+        await chrome.storage.local.set({ quickLookupOnlineDict: false });
+      }
+    });
+  }
+
+  const revertOnlineDict = async () => {
+    if (quickLookupOnlineDictSwitch) quickLookupOnlineDictSwitch.checked = false;
+    await chrome.storage.local.set({ quickLookupOnlineDict: false });
+  };
+
+  if (onlineDictConsentModal) {
+    onlineDictConsentModal.addEventListener('cancel', revertOnlineDict);
+  }
+  if (onlineDictCancelBtn) {
+    onlineDictCancelBtn.addEventListener('click', async () => {
+      if (onlineDictConsentModal?.open) onlineDictConsentModal.close();
+      await revertOnlineDict();
+    });
+  }
+  if (onlineDictConfirmBtn) {
+    onlineDictConfirmBtn.addEventListener('click', async () => {
+      // Request permission dynamically inside synchronous user click before closing/awaiting
+      let granted = true;
+      try {
+        granted = await chrome.permissions.request({
+          origins: ['https://api.dictionaryapi.dev/*', 'https://api.datamuse.com/*', 'https://jisho.org/*']
+        });
+      } catch (e) {
+        granted = true; // Fallback if origins are already covered by host_permissions
+      }
+      if (onlineDictConsentModal?.open) onlineDictConsentModal.close();
+      if (!granted) {
+        await revertOnlineDict();
+        showSettingsNotice('Dictionary API permission was declined.', 'error');
+        return;
+      }
+      if (quickLookupOnlineDictSwitch) quickLookupOnlineDictSwitch.checked = true;
+      await chrome.storage.local.set({ quickLookupOnlineDict: true });
+      showSettingsNotice('Online Dictionary Calibration enabled.', 'success');
+    });
+  }
+
+  const triggerOfflineDictDownload = (packId) => {
+    const origins = packId === 'en_ipa'
+      ? ['https://cdn.jsdelivr.net/*']
+      : ['https://api.github.com/*', 'https://github.com/*', 'https://objects.githubusercontent.com/*'];
+    // Dynamic permission check/request within click gesture
+    Promise.resolve()
+      .then(() => chrome.permissions.request({ origins }).catch(() => true))
+      .then((granted) => {
+        if (granted === false) {
+          showSettingsNotice('Download permission was declined.', 'error');
+          return;
+        }
+        if (offlineDictDownloadContainer) offlineDictDownloadContainer.hidden = false;
+        if (offlineDictProgressBar) offlineDictProgressBar.value = 0;
+        if (offlineDictDownloadText) offlineDictDownloadText.textContent = `Starting ${packId === 'en_ipa' ? 'English IPA' : 'Japanese JMdict'} download...`;
+        if (offlineDictEnDownloadBtn) offlineDictEnDownloadBtn.disabled = true;
+        if (offlineDictJaDownloadBtn) offlineDictJaDownloadBtn.disabled = true;
+        chrome.runtime.sendMessage({ type: 'downloadOfflineDict', packId }).catch((err) => {
+          showSettingsNotice(err?.message || 'Offline dictionary download failed.', 'error');
+          refreshOfflineDictStatus();
+        });
+      });
+  };
+
+  if (offlineDictEnDownloadBtn) {
+    offlineDictEnDownloadBtn.addEventListener('click', () => triggerOfflineDictDownload('en_ipa'));
+  }
+  if (offlineDictJaDownloadBtn) {
+    offlineDictJaDownloadBtn.addEventListener('click', () => triggerOfflineDictDownload('ja_jmdict'));
+  }
+
+  const handleClearOfflineDict = async (packId) => {
+    try {
+      await chrome.runtime.sendMessage({ type: 'clearOfflineDict', packId });
+      await refreshOfflineDictStatus();
+      showSettingsNotice('Offline dictionary pack removed.', 'success');
+    } catch (err) {
+      showSettingsNotice(err?.message || 'Failed to remove dictionary pack.', 'error');
+    }
+  };
+
+  if (offlineDictEnDeleteBtn) {
+    offlineDictEnDeleteBtn.addEventListener('click', () => handleClearOfflineDict('en_ipa'));
+  }
+  if (offlineDictJaDeleteBtn) {
+    offlineDictJaDeleteBtn.addEventListener('click', () => handleClearOfflineDict('ja_jmdict'));
+  }
+
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (!msg || msg.type !== 'offlineDictProgress') return;
+    if (offlineDictDownloadContainer) offlineDictDownloadContainer.hidden = false;
+    if (offlineDictProgressBar && typeof msg.percent === 'number') {
+      offlineDictProgressBar.value = msg.percent;
+    }
+    const label = msg.packId === 'en_ipa' ? 'English US IPA' : 'Japanese JMdict';
+    if (msg.stage === 'error') {
+      if (offlineDictDownloadContainer) offlineDictDownloadContainer.hidden = true;
+      showSettingsNotice(`${label} failed: ${msg.error || 'Unknown error'}`, 'error');
+      refreshOfflineDictStatus();
+      return;
+    }
+    if (msg.stage === 'done') {
+      if (offlineDictProgressBar) offlineDictProgressBar.value = 100;
+      if (offlineDictDownloadText) offlineDictDownloadText.textContent = `${label} installed!`;
+      setTimeout(() => {
+        if (offlineDictDownloadContainer) offlineDictDownloadContainer.hidden = true;
+      }, 1500);
+      showSettingsNotice(`${label} offline dictionary installed!`, 'success');
+      refreshOfflineDictStatus();
+      return;
+    }
+    const stageText = msg.stage === 'indexing' ? 'Indexing' : (msg.stage === 'extracting' ? 'Extracting' : 'Downloading');
+    if (offlineDictDownloadText) {
+      offlineDictDownloadText.textContent = `${stageText} ${label}... ${msg.percent || 0}%`;
+    }
+  });
 
   if (quickLookupSwitch) {
     quickLookupSwitch.addEventListener('change', async (e) => {
@@ -1365,6 +1634,7 @@ async function onSaveSettings() {
     quickLookupFeatureEnabled: quickLookupFeatureEnabledSwitch ? quickLookupFeatureEnabledSwitch.checked : false,
     quickLookupActive: quickLookupSwitch ? quickLookupSwitch.checked : true,
     quickLookupClipboard: quickLookupClipboardSwitch ? quickLookupClipboardSwitch.checked : false,
+    quickLookupOnlineDict: quickLookupOnlineDictSwitch ? quickLookupOnlineDictSwitch.checked : false,
     quickLookupEngine: quickLookupEngineCustom && quickLookupEngineCustom.checked ? 'custom' : 'nano',
     quickLookupLength: quickLookupLength ? quickLookupLength.value : 'standard',
     nanoTemperature: nanoTempSlider ? parseFloat(nanoTempSlider.value) : 0.3,
@@ -1622,6 +1892,56 @@ function syncQuickLookupVisibility(enabled) {
   if (quickLookupSettingsBody) {
     quickLookupSettingsBody.classList.toggle('is-disabled', !enabled);
   }
+}
+
+async function refreshOfflineDictStatus() {
+  try {
+    const resp = await chrome.runtime.sendMessage({ type: 'getOfflineDictStatus' });
+    const meta = resp?.meta || {};
+    const active = resp?.activeDownload || null;
+
+    if (offlineDictEnDownloadBtn) offlineDictEnDownloadBtn.disabled = Boolean(active);
+    if (offlineDictJaDownloadBtn) offlineDictJaDownloadBtn.disabled = Boolean(active);
+
+    if (active && offlineDictDownloadContainer) {
+      offlineDictDownloadContainer.hidden = false;
+      if (offlineDictProgressBar) offlineDictProgressBar.value = active.percent || 0;
+      if (offlineDictDownloadText) {
+        const label = active.packId === 'en_ipa' ? 'English US IPA' : 'Japanese JMdict';
+        offlineDictDownloadText.textContent = `Downloading ${label}... ${active.percent || 0}%`;
+      }
+    }
+
+    const formatSizeMb = (bytes) => bytes ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : '';
+
+    if (offlineDictEnStatus) {
+      if (meta.en_ipa) {
+        offlineDictEnStatus.textContent = `Installed · ${Number(meta.en_ipa.count || 0).toLocaleString()} US entries (${formatSizeMb(meta.en_ipa.bytes)})`;
+        offlineDictEnStatus.classList.add('is-installed');
+        if (offlineDictEnDownloadBtn) offlineDictEnDownloadBtn.textContent = 'Update';
+        if (offlineDictEnDeleteBtn) offlineDictEnDeleteBtn.hidden = false;
+      } else {
+        offlineDictEnStatus.textContent = getI18nText('offlineDictEnMeta', 'Not downloaded (~2.6 MB · ~125k US words)');
+        offlineDictEnStatus.classList.remove('is-installed');
+        if (offlineDictEnDownloadBtn) offlineDictEnDownloadBtn.textContent = getI18nText('downloadBtn', 'Download');
+        if (offlineDictEnDeleteBtn) offlineDictEnDeleteBtn.hidden = true;
+      }
+    }
+
+    if (offlineDictJaStatus) {
+      if (meta.ja_jmdict) {
+        offlineDictJaStatus.textContent = `Installed · ${Number(meta.ja_jmdict.count || 0).toLocaleString()} entries (${formatSizeMb(meta.ja_jmdict.bytes)})`;
+        offlineDictJaStatus.classList.add('is-installed');
+        if (offlineDictJaDownloadBtn) offlineDictJaDownloadBtn.textContent = 'Update';
+        if (offlineDictJaDeleteBtn) offlineDictJaDeleteBtn.hidden = false;
+      } else {
+        offlineDictJaStatus.textContent = getI18nText('offlineDictJaMeta', 'Not downloaded (~1.5 MB · ~22k Kana + glosses)');
+        offlineDictJaStatus.classList.remove('is-installed');
+        if (offlineDictJaDownloadBtn) offlineDictJaDownloadBtn.textContent = getI18nText('downloadBtn', 'Download');
+        if (offlineDictJaDeleteBtn) offlineDictJaDeleteBtn.hidden = true;
+      }
+    }
+  } catch (e) {}
 }
 
 function syncQuickLookupEngineUI(engine) {

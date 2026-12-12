@@ -70,12 +70,32 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
   
   if (request.action === "play_audio") {
-    if (window.currentAudio) {
-      window.currentAudio.pause();
-    }
-    window.currentAudio = new Audio(request.url);
-    window.currentAudio.play().catch(e => console.error("Audio playback failed", e));
-    sendResponse({ ok: true });
+    (async () => {
+      try {
+        if (window.currentAudio) {
+          window.currentAudio.pause();
+          window.currentAudio.removeAttribute('src');
+          window.currentAudio.load();
+          window.currentAudio = null;
+        }
+        const audio = new Audio(request.url);
+        if (typeof request.volume === 'number') {
+          audio.volume = Math.max(0, Math.min(1, request.volume));
+        }
+        if (typeof request.rate === 'number' && request.rate > 0) {
+          audio.playbackRate = Math.max(0.5, Math.min(3, request.rate));
+        }
+        window.currentAudio = audio;
+        await audio.play();
+        sendResponse({ ok: true });
+      } catch (e) {
+        if (window.currentAudio) {
+          try { window.currentAudio.pause(); } catch (_) {}
+          window.currentAudio = null;
+        }
+        sendResponse({ ok: false, name: e?.name || 'Error', error: e?.message || String(e) });
+      }
+    })();
     return true;
   }
   
